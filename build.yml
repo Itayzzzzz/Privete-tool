@@ -1,0 +1,49 @@
+name: Build Windows installer + portable EXE
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - name: Get the project files
+        uses: actions/checkout@v4
+
+      - name: Put index.html in the right place
+        shell: bash
+        run: |
+          if [ ! -f app/index.html ]; then
+            if [ -f index.html ]; then
+              mkdir -p app
+              mv index.html app/index.html
+            else
+              echo "::error::index.html was not found. Upload your FiveM Texture Studio index.html together with the other files, then run again."
+              exit 1
+            fi
+          fi
+          ls -la app
+
+      - name: Install Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Install dependencies
+        run: npm install
+
+      - name: Quick start-up test (informational)
+        continue-on-error: true
+        run: npm run smoke
+
+      - name: Build installer and portable EXE
+        run: npm run dist
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: "false"
+
+      - name: Save the finished files
+        uses: actions/upload-artifact@v4
+        with:
+          name: FiveM-Texture-Studio-Windows
+          path: dist/*.exe
+          if-no-files-found: error

@@ -1,0 +1,1678 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>FiveM Texture Studio</title>
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#0a111f"><meta name="color-scheme" content="dark">
+<style>
+/* ===== Winter theme: dark navy surfaces, icy-blue accent, silver text ===== */
+:root{--bg:#0a111f;--p:#0f182a;--p2:#16223a;--p3:#1e2d49;--b:#27395a;--t:#eef4fb;--m:#9fb1c9;--a:#8fd3ff;--a2:#5fb4f0;--silver:#c9d4e3;--ok:#7fe0b0;--err:#ff9aa8;--ring:#8fd3ff;--lw:244px;--rw:272px;--ease:cubic-bezier(.2,.7,.2,1);--chk1:#2b3650;--chk2:#212a40;color-scheme:dark}
+*{box-sizing:border-box}html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--t);font:14px/1.45 "Segoe UI Variable Text","Segoe UI",system-ui,sans-serif;display:grid;grid-template-columns:var(--lw) 1fr var(--rw);grid-template-rows:1fr 28px;overflow:hidden;-webkit-font-smoothing:antialiased}
+aside{background:var(--p);padding:14px 12px;overflow:auto;display:flex;flex-direction:column;gap:10px;scrollbar-width:thin;scrollbar-color:var(--b) transparent}
+aside.l{border-right:1px solid var(--b)}aside.r{border-left:1px solid var(--b)}
+h1{font-size:15px;margin:0 0 2px;letter-spacing:.2px;font-weight:600;display:flex;align-items:center;gap:8px}h1 .ic{width:20px;height:20px;color:var(--a)}
+h2{font-size:11px;text-transform:uppercase;color:var(--m);margin:10px 0 0;letter-spacing:.09em;font-weight:600}
+button,select,input[type=text],input[type=number]{background:var(--p2);color:var(--t);border:1px solid var(--b);border-radius:9px;padding:8px 12px;font:inherit;min-height:34px}
+button{cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;text-align:center;transition:background-color .16s var(--ease),border-color .16s var(--ease),transform .16s var(--ease),color .16s}
+button:hover:not(:disabled){border-color:var(--a2);background:var(--p3);transform:translateY(-1px)}
+button:active:not(:disabled){transform:translateY(0) scale(.98)}
+button:disabled{opacity:.45;cursor:default}
+button.pri{background:linear-gradient(180deg,#a9dfff,#74bdf3);border-color:#a9dfff;color:#06101f;font-weight:600}
+button.pri:hover:not(:disabled){background:linear-gradient(180deg,#bfe8ff,#86c8f8);border-color:#d3f0ff}
+select,input[type=text],input[type=number]{transition:border-color .16s,background-color .16s}select:hover,input[type=text]:hover,input[type=number]:hover{border-color:var(--a2)}
+:focus-visible{outline:2px solid var(--ring);outline-offset:2px}
+.ic{width:17px;height:17px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.row{display:flex;gap:6px;align-items:center}.row>*{flex:1;min-width:0}
+input[type=color]{width:100%;height:42px;border:1px solid var(--b);border-radius:9px;background:var(--p2);padding:3px;cursor:pointer}
+input[type=range]{width:100%;accent-color:var(--a)}input[type=checkbox]{accent-color:var(--a);width:16px;height:16px;flex:none}
+label{display:flex;gap:8px;align-items:center;color:var(--t)}
+.v{color:var(--silver);float:right;font-variant-numeric:tabular-nums}
+details{border:1px solid var(--b);border-radius:10px;padding:8px 10px;background:#0c1426}summary{cursor:pointer;color:var(--silver);border-radius:6px}details[open]>summary{margin-bottom:8px}details>*{margin-bottom:7px}
+
+main{position:relative;overflow:hidden;background:#070d19;cursor:crosshair}
+#stage{position:absolute;left:0;top:0;transform-origin:0 0;background:repeating-conic-gradient(var(--chk1) 0 25%,var(--chk2) 0 50%) 0 0/16px 16px}
+#stage canvas{display:block}#ov{position:absolute;left:0;top:0;pointer-events:none}
+#zoom{position:absolute;right:12px;bottom:12px;display:flex;gap:4px;background:#0f182acc;border:1px solid var(--b);border-radius:11px;padding:4px}#zoom button{padding:4px 10px;min-height:30px;border-color:transparent;background:transparent}#zoom button:hover:not(:disabled){background:var(--p3);border-color:var(--b)}
+#hist{display:flex;flex-direction:column;gap:4px;overflow:auto}
+.h{display:flex;align-items:center;gap:8px;background:var(--p2);border-radius:8px;padding:5px 8px}.h i{width:16px;height:16px;border-radius:4px;border:1px solid #fff4}.h span{flex:1;color:var(--m);font-size:12.5px}.h button{padding:1px 8px;min-height:26px}
+footer{grid-column:1/-1;background:var(--p);border-top:1px solid var(--b);display:flex;gap:18px;align-items:center;padding:0 14px;color:var(--m);font-size:12px}
+#home{position:fixed;inset:0;background:radial-gradient(ellipse 80% 60% at 50% 0%,#18305a 0%,var(--bg) 62%);display:flex;align-items:center;justify-content:center;z-index:10}
+.card{width:520px;max-width:92vw;max-height:94vh;overflow:auto;background:var(--p);border:1px solid var(--b);border-radius:18px;padding:30px;display:flex;flex-direction:column;gap:12px;animation:in .4s var(--ease);box-shadow:0 24px 70px #0009}
+@keyframes in{from{opacity:0;transform:translateY(12px)}}@keyframes fade{from{opacity:0}}@keyframes pop{from{opacity:0;transform:translateY(8px) scale(.985)}}
+.card h1{font-size:25px;font-weight:600}.card h1 .ic{width:28px;height:28px}.card p,.card li{color:var(--m)}.card li{margin:3px 0}
+#toast{position:fixed;left:50%;bottom:44px;transform:translateX(-50%);background:#2a1623;border:1px solid var(--err);padding:11px 18px;border-radius:11px;display:none;z-index:30;max-width:80vw;box-shadow:0 10px 30px #0008;animation:toast .26s var(--ease)}#toast.ok{background:#0f2a26;border-color:var(--ok)}
+@keyframes toast{from{opacity:0;transform:translate(-50%,10px)}}
+dialog{background:var(--p);color:var(--t);border:1px solid var(--b);border-radius:16px;padding:22px;width:360px;box-shadow:0 24px 70px #000b}dialog[open]{animation:pop .22s var(--ease)}dialog::backdrop{background:#040914b8;animation:fade .22s}dialog>*{margin-bottom:10px}dialog h1{font-size:18px}
+.yh{margin-top:6px;font-weight:600;font-size:12.5px}.yh small{display:block;color:var(--m);font-weight:400}
+.tx{display:flex;gap:8px;align-items:center;padding:5px;border-radius:9px;cursor:pointer;border:1px solid transparent;transition:background-color .15s,border-color .15s}.tx:hover{background:var(--p2)}.tx.on{border-color:var(--a);background:var(--p2)}.tx.dis{opacity:.55;cursor:default}
+.tx img{width:40px;height:40px;object-fit:contain;border-radius:6px;background:repeating-conic-gradient(var(--chk1) 0 25%,var(--chk2) 0 50%) 0 0/8px 8px}.tx b{font-weight:500;word-break:break-all}.tx small{display:block;color:var(--m)}#toast{white-space:pre-line}
+.tg{display:grid;grid-template-columns:1fr 1fr;gap:6px}.tg button{padding:8px 6px}.tg button.on{border-color:var(--a);background:#1c3555;color:#fff;box-shadow:inset 0 0 0 1px var(--a)}#sw button{padding:7px 2px;min-width:0}.sl{font-weight:700;color:#fff;text-shadow:0 0 3px #000,0 0 3px #000}.sl.on{outline:2px solid var(--a);outline-offset:1px}
+#drc{position:fixed;left:calc(var(--lw) + 12px);top:56px;margin:0;width:310px;z-index:5;max-height:92vh;overflow:auto}#drc label{display:flex}.ck{flex:none}
+#busy{position:fixed;left:0;top:0;height:3px;width:100%;z-index:50;pointer-events:none;overflow:hidden;opacity:0;transition:opacity .2s}#busy.on{opacity:1}#busy::before{content:"";position:absolute;inset:0;width:40%;background:linear-gradient(90deg,transparent,var(--a),#fff,var(--a),transparent);animation:busy 1.1s linear infinite}
+@keyframes busy{from{transform:translateX(-100%)}to{transform:translateX(250%)}}
+#p3d{position:fixed;right:12px;top:56px;width:640px;height:700px;min-width:380px;min-height:320px;max-width:98vw;max-height:94vh;z-index:6;background:var(--p);border:1px solid var(--b);border-radius:14px;display:none;flex-direction:column;resize:both;overflow:hidden;box-shadow:0 18px 56px #000b}
+#p3d.on{display:flex;animation:pop .24s var(--ease)}#p3d:fullscreen{width:100vw;height:100vh;max-width:none;max-height:none;border-radius:0;resize:none}
+#p3d header{display:flex;align-items:center;gap:6px;padding:8px 12px;border-bottom:1px solid var(--b);flex:none;flex-wrap:wrap}
+#p3d header b{margin-right:auto;display:flex;align-items:center;gap:8px;font-weight:600}#p3d header b .ic{color:var(--a)}
+#p3d button,#p3d select{padding:5px 10px;font-size:12.5px;min-height:30px}
+.seg{display:flex;gap:2px;background:var(--p2);border:1px solid var(--b);border-radius:10px;padding:2px}.seg button{border-color:transparent;background:transparent;border-radius:8px}.seg button:hover:not(:disabled){background:var(--p3);border-color:transparent}
+#p3dBody{display:flex;flex:1;min-height:0}#p3dView{flex:1;position:relative;min-width:0}
+#p3dGl{width:100%;height:100%;display:block;touch-action:none;cursor:grab}#p3dGl:active{cursor:grabbing}
+#p3dMsg{position:absolute;left:10px;right:10px;top:10px;pointer-events:none;color:var(--err);font-size:12.5px;white-space:pre-wrap;text-shadow:0 0 3px #000}
+#p3dSide{width:260px;flex:none;border-left:1px solid var(--b);overflow:auto;padding:10px;font-size:12.5px;scrollbar-width:thin;scrollbar-color:var(--b) transparent}
+#p3d:not(:fullscreen) #p3dSide{max-width:45%}
+#p3dSide h3{margin:12px 0 5px;font-size:11px;color:var(--m);text-transform:uppercase;letter-spacing:.09em;font-weight:600}
+#p3dSide label{display:flex;align-items:center;gap:6px;margin:4px 0}#p3dSide input[type=range]{flex:1;min-width:0}
+.p3m{border:1px solid var(--b);border-radius:9px;padding:6px;margin:4px 0}.p3m small{color:var(--m);display:block;word-break:break-all}.p3m select{width:100%;margin-top:3px}
+.p3e{color:var(--err)}.p3o{color:var(--ok)}
+#p3dCol{flex:1;display:flex;flex-direction:column;min-width:0}
+#p3dCol #p3dView{flex:1;min-height:140px}
+#p3dView.dz::after{content:"";position:absolute;inset:5px;border:2px dashed var(--a);border-radius:12px;pointer-events:none;background:#8fd3ff14}
+#p3dDrop{position:absolute;display:none;pointer-events:none;z-index:3;background:#0a111fee;border:1px solid var(--a);color:#fff;padding:4px 10px;border-radius:9px;font-size:12px;white-space:nowrap;transform:translate(14px,16px)}
+#p3dFlash{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);display:none;pointer-events:none;z-index:3;background:#0a111fee;border:1px solid var(--b);padding:6px 14px;border-radius:999px;font-size:12.5px;max-width:92%;text-align:center}
+#p3dHint{position:absolute;left:10px;bottom:10px;color:var(--m);font-size:11.5px;pointer-events:none;text-shadow:0 0 3px #000;max-width:75%}
+#p3dBar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:8px 12px;border-top:1px solid var(--b);flex:none;font-size:12.5px}
+#p3dSelTxt{flex:1;min-width:170px;line-height:1.35}#p3dSelTxt small{color:var(--m)}
+#p3dBar .bt{display:flex;gap:4px}#p3dBar button:disabled{opacity:.45;cursor:default}
+#p3dBar label{display:flex;align-items:center;gap:5px;color:var(--m)}
+#p3dStrip{display:flex;gap:6px;overflow-x:auto;padding:8px 10px 10px;border-top:1px solid var(--b);flex:none;align-items:stretch;scrollbar-width:thin;scrollbar-color:var(--b) transparent}
+.p3t{flex:none;width:70px;cursor:grab;border:2px solid transparent;border-radius:10px;padding:3px;background:var(--p2);position:relative;text-align:center;user-select:none;transition:border-color .15s,opacity .15s}
+.p3t:hover{border-color:var(--b)}.p3t.use{border-color:var(--a)}.p3t.dim{opacity:.5}.p3t.dim:hover,.p3t.dim.use{opacity:1}
+.p3t img,.p3t .ph{width:60px;height:60px;object-fit:contain;display:block;border-radius:6px;background:repeating-conic-gradient(var(--chk1) 0 25%,var(--chk2) 0 50%) 0 0/8px 8px}
+.p3t .ph{display:flex;align-items:center;justify-content:center;font-size:22px}
+.p3t span{display:block;font-size:10.5px;line-height:1.25;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-top:3px;color:var(--m)}.p3t.use span{color:var(--t)}
+.p3t .bd{position:absolute;top:3px;left:3px;font-style:normal;font-size:10px;background:#000b;border-radius:6px;padding:0 4px;color:var(--ok)}
+.p3t .x{position:absolute;top:3px;right:3px;display:none;font-size:12px;line-height:16px;width:16px;text-align:center;background:#000b;border-radius:50%;color:#fff;cursor:pointer}.p3t:hover .x{display:block}
+.p3t.add{display:flex;flex-direction:column;align-items:center;justify-content:center;border:2px dashed var(--b);background:none;color:var(--m);cursor:pointer;font-size:11px;gap:2px}.p3t.add b{font-size:20px;font-weight:400}.p3t.add:hover{border-color:var(--a);color:var(--t)}
+.p3gh{flex:none;writing-mode:vertical-rl;transform:rotate(180deg);font-size:10px;color:var(--m);align-self:center;max-height:70px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.p3empty{color:var(--m);font-size:12.5px;align-self:center;padding:0 6px;line-height:1.4}
+#p3dSide summary{cursor:pointer;color:var(--silver);text-transform:uppercase;letter-spacing:.09em;margin:0;font-size:11px;font-weight:600}
+#p3dSide details{margin:10px 0}
+#p3dLog{white-space:pre-wrap;font:11px Consolas,monospace;color:var(--m);max-height:160px;overflow:auto}
+.note{color:var(--m);font-size:12.5px;margin:0}
+/* ---- smaller screens / Windows display scaling (125%-150%) ---- */
+@media (max-width:1280px){:root{--lw:222px;--rw:248px}body{font-size:13.5px}}
+@media (max-width:1024px){:root{--lw:200px;--rw:224px}#p3d{width:min(640px,98vw)}}
+@media (max-height:760px){aside{gap:8px;padding:10px}h2{margin-top:6px}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}#busy.on::before{animation:none;width:100%;background:var(--a)}}
+
+
+/* ===== WINTER REDESIGN LAYER ===== */
+:root{--bg:#071020;--p:#0d1a30;--p2:#142544;--p3:#1c3158;--b:#274470;--a:#9bdcff;--a2:#6cc0f5;--glow:0 0 0 1px #9bdcff33,0 8px 30px #3aa0ff22}
+body{background:radial-gradient(ellipse 90% 60% at 50% -10%,#16335f 0%,var(--bg) 60%)}
+aside{background:linear-gradient(180deg,#0f1e38,#0a1528);padding:16px 14px;gap:9px}
+body:not(.ready):not(.entering) aside,body:not(.ready):not(.entering) footer,body:not(.ready):not(.entering) main{opacity:0}
+
+@keyframes inL{from{opacity:0;transform:translateX(-24px)}}@keyframes inR{from{opacity:0;transform:translateX(24px)}}
+@keyframes rise{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:none}}
+h1{font-size:16px;padding-bottom:10px;border-bottom:1px solid var(--b);margin-bottom:4px}
+h2{margin:14px 0 2px;display:flex;align-items:center;gap:8px;color:var(--a)}h2::before{content:"";width:3px;height:12px;border-radius:2px;background:linear-gradient(var(--a),var(--a2))}
+button,select,input[type=text],input[type=number]{border-radius:10px;background:linear-gradient(180deg,var(--p2),#112040)}
+button:hover:not(:disabled){box-shadow:var(--glow)}
+button.pri{box-shadow:0 6px 22px #4aa8f040}
+details{background:#0b1830;transition:border-color .2s}details:hover{border-color:var(--a2)}
+main{background:radial-gradient(ellipse at 50% 40%,#0e1c36,#060c18)}
+#zoom{backdrop-filter:blur(8px)}
+.tx.on{box-shadow:var(--glow)}
+.p3t{transition:transform .18s var(--ease),border-color .15s,opacity .15s,box-shadow .2s}.p3t:hover{transform:translateY(-3px)}.p3t.use{box-shadow:var(--glow)}
+#sw button,.tg button{transition:all .18s var(--ease)}
+/* --- 3D preview becomes the centre workspace --- */
+#p3d{position:fixed;left:var(--lw);right:var(--rw);top:0;bottom:28px;width:auto;height:auto;min-width:0;min-height:0;max-width:none;max-height:none;border:0;border-radius:0;resize:none;box-shadow:none;background:linear-gradient(180deg,#0b1830,#08111f);z-index:6}
+#p3d.on{animation:fade .45s var(--ease)}
+#p3d:fullscreen{inset:0}
+#p3d header{padding:12px 18px;background:#0b1830cc;backdrop-filter:blur(10px);gap:10px}
+#p3d header b{font-size:15px;letter-spacing:.02em}
+#p3dSide{width:290px;background:#0a1628;padding:14px}#p3d:not(:fullscreen) #p3dSide{max-width:none}
+#p3dView{background:radial-gradient(ellipse at 50% 35%,#16335f55,transparent 70%)}
+#p3dBar{background:#0b1830;padding:10px 16px}#p3dStrip{background:#091324}
+body.v3 #zoom{display:none}
+/* --- Welcome --- */
+#home{background:radial-gradient(ellipse 70% 55% at 50% 0%,#1d4a8a 0%,transparent 70%),radial-gradient(ellipse 60% 50% at 85% 100%,#2a6fb355,transparent 70%),linear-gradient(180deg,#0a1a36,#050b17);overflow:hidden;flex-direction:column;transition:opacity .7s var(--ease),transform .7s var(--ease),filter .7s;text-align:center}
+#home.out{opacity:0;transform:scale(1.06);filter:blur(8px);pointer-events:none}
+#home::before,#home::after{content:"";position:absolute;width:60vmax;height:60vmax;border-radius:50%;filter:blur(90px);opacity:.35;animation:drift 18s ease-in-out infinite alternate}
+#home::before{background:#3d8fe8;left:-20vmax;top:-30vmax}#home::after{background:#8fe0ff;right:-25vmax;bottom:-35vmax;animation-delay:-9s;opacity:.2}
+@keyframes drift{to{transform:translate(8vmax,6vmax) scale(1.15)}}
+#snow{position:absolute;inset:0;pointer-events:none}
+#snow i{position:absolute;top:-10px;width:var(--s);height:var(--s);border-radius:50%;background:#fff;box-shadow:0 0 8px #bfe6ff;animation:fall var(--d) linear var(--dl) infinite}
+@keyframes fall{to{transform:translate(var(--x),105vh)}}
+.hero{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;gap:14px;padding:20px;max-width:760px}
+.hero>*{animation:rise .9s var(--ease) both}
+.hero .logo{width:54px;height:54px;color:var(--a);filter:drop-shadow(0 0 14px #9bdcff);animation:rise .9s var(--ease) both,spin 40s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.hero h1.big{font-size:clamp(38px,7vw,78px);font-weight:300;letter-spacing:-.02em;line-height:1.05;margin:0;border:0;padding:0;display:block;background:linear-gradient(180deg,#fff,#a9dcff 70%,#6fb4ee);-webkit-background-clip:text;background-clip:text;color:transparent;animation-delay:.2s}
+.hero .sub{font-size:clamp(15px,2vw,20px);color:var(--silver);margin:0;animation-delay:.45s}
+#enter{margin-top:14px;padding:15px 44px;font-size:17px;border-radius:999px;min-height:52px;position:relative;overflow:hidden;animation-delay:.7s;box-shadow:0 10px 40px #4aa8f066}
+#enter::after{content:"";position:absolute;top:0;bottom:0;width:40%;left:-60%;background:linear-gradient(90deg,transparent,#fff9,transparent);transform:skewX(-20deg);animation:shine 3.5s 1.5s infinite}
+@keyframes shine{to{left:130%}}
+#enter:hover:not(:disabled){transform:translateY(-3px) scale(1.03);box-shadow:0 14px 50px #6cc0f599}
+.quick{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:10px;animation-delay:.95s}
+.quick button{background:#ffffff0d;border-color:#ffffff26;backdrop-filter:blur(8px);border-radius:999px;color:var(--silver)}
+.quick button:hover:not(:disabled){background:#ffffff1a;color:#fff}
+.hero details{background:#ffffff08;border-color:#ffffff1f;text-align:left;max-width:520px;animation-delay:1.1s}.hero li{color:var(--m);margin:3px 0}
+.hero .dd{font-size:12px;color:var(--m);margin:0;animation-delay:1.2s}
+
+/* ===== MOTION LAYER: compositor-only (opacity/transform) animation, shared easing ===== */
+:root{--eo:cubic-bezier(.16,1,.3,1);--eio:cubic-bezier(.65,0,.35,1);--esp:cubic-bezier(.34,1.45,.64,1)}
+/* buttons & controls */
+button{transition:background-color .2s var(--eo),border-color .2s var(--eo),color .2s,box-shadow .3s var(--eo),transform .24s var(--eo),opacity .2s}
+button:hover:not(:disabled){transform:translate3d(0,-1px,0)}
+button:active:not(:disabled){transform:scale(.965);transition-duration:.08s}
+button .ic{transition:transform .28s var(--eo)}button:hover:not(:disabled) .ic{transform:scale(1.12)}
+#sw button,.tg button{transition:background-color .2s,border-color .2s,color .2s,box-shadow .3s var(--eo),transform .24s var(--eo)}
+.sl{outline:2px solid transparent;outline-offset:1px;transition:outline-color .25s,background-color .25s,transform .24s var(--eo),box-shadow .3s}.sl.on{outline-color:var(--a)}
+select,input[type=text],input[type=number]{transition:border-color .2s,background-color .2s,box-shadow .3s var(--eo)}
+select:focus,input[type=text]:focus,input[type=number]:focus{border-color:var(--a);box-shadow:0 0 0 3px #9bdcff22;outline:none}
+input[type=checkbox]{transition:transform .18s var(--eo)}input[type=checkbox]:active{transform:scale(.85)}
+.tx{transition:background-color .22s,border-color .22s,box-shadow .3s,transform .24s var(--eo)}.tx:hover:not(.dis){transform:translate3d(2px,0,0)}
+.h{transition:background-color .2s}.h:hover{background:var(--p3)}
+.p3t{transition:transform .22s var(--eo),border-color .22s,opacity .22s,box-shadow .3s}.p3t:active{transform:scale(.96)}
+.enter{animation:itemIn .42s var(--eo) var(--d,0ms) both}
+@keyframes itemIn{from{opacity:0;transform:translate3d(0,8px,0) scale(.98)}}
+@keyframes fadeOut{to{opacity:0}}
+/* sliding highlight for tool picker */
+.tg{position:relative}.tg button{position:relative;z-index:1}
+.tg .pill{position:absolute;left:0;top:0;border-radius:10px;background:#1c3555;border:1px solid var(--a);box-shadow:inset 0 0 0 1px var(--a),var(--glow);pointer-events:none;will-change:transform;transition:transform .45s var(--eo),width .45s var(--eo),height .3s,opacity .2s}
+.tg button.on{background:transparent;border-color:transparent;box-shadow:none}
+/* collapsibles: real open/close animation (Chrome / Edge 131+; older versions simply snap) */
+@supports selector(::details-content){details{interpolate-size:allow-keywords}
+details::details-content{block-size:0;overflow:clip;opacity:0;transition:block-size .4s var(--eo),opacity .3s var(--eo),content-visibility .4s allow-discrete}
+details[open]::details-content{block-size:auto;opacity:1}}
+summary{list-style:none;display:flex;align-items:center;gap:8px;transition:color .2s}summary::-webkit-details-marker{display:none}
+summary::before{content:"";flex:none;width:6px;height:6px;border-right:1.8px solid currentColor;border-bottom:1.8px solid currentColor;transform:rotate(-45deg);transition:transform .38s var(--eo)}
+details[open]>summary::before{transform:rotate(45deg)}summary:hover{color:#fff}
+details[open]>summary{margin-bottom:0}details>summary+*{margin-top:8px}
+/* dialogs */
+dialog[open]{animation:dlgIn .4s var(--eo)}dialog.closing{animation:dlgOut .19s var(--eio) both;pointer-events:none}
+dialog[open]::backdrop{animation:fade .3s var(--eo)}dialog.closing::backdrop{animation:fadeOut .19s both}
+@keyframes dlgIn{from{opacity:0;transform:translate3d(0,14px,0) scale(.96)}}@keyframes dlgOut{to{opacity:0;transform:translate3d(0,8px,0) scale(.97)}}
+/* toast + flash */
+#toast{display:block;opacity:0;pointer-events:none;animation:none;transform:translate(-50%,14px) scale(.97);transition:opacity .3s var(--eo),transform .45s var(--eo)}
+#toast.show{opacity:1;transform:translate(-50%,0) scale(1)}
+#p3dFlash{display:block;opacity:0;transform:translate(-50%,10px);transition:opacity .25s,transform .4s var(--eo)}#p3dFlash.show{opacity:1;transform:translate(-50%,0)}
+/* heavy effects removed from areas that repaint while editing */
+#zoom{backdrop-filter:none;background:#0f182af0;transition:opacity .35s var(--eo),transform .45s var(--eo)}
+#p3d header{backdrop-filter:none}.quick button{backdrop-filter:none}
+body.v3 #zoom{display:flex;opacity:0;transform:translate3d(0,10px,0);pointer-events:none}
+/* 3D preview panel: symmetric open / close */
+#p3d{display:flex;visibility:hidden;opacity:0;pointer-events:none;transform:translate3d(0,16px,0) scale(.994);transition:opacity .3s var(--eio),transform .42s var(--eo),visibility 0s linear .42s}
+#p3d.on{visibility:visible;opacity:1;pointer-events:auto;transform:none;animation:none;transition:opacity .42s var(--eo),transform .6s var(--eo),visibility 0s}
+#p3d.on header{animation:p3Down .6s var(--eo) .04s both}#p3d.on #p3dSide{animation:p3Right .7s var(--eo) .1s both}
+#p3d.on #p3dBar{animation:p3Up .65s var(--eo) .14s both}#p3d.on #p3dStrip{animation:p3Up .65s var(--eo) .2s both}
+@keyframes p3Down{from{opacity:0;transform:translate3d(0,-12px,0)}}@keyframes p3Right{from{opacity:0;transform:translate3d(24px,0,0)}}@keyframes p3Up{from{opacity:0;transform:translate3d(0,14px,0)}}
+#p3dSnap{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;opacity:0}
+/* welcome -> workspace choreography */
+#home{transition:opacity .75s var(--eio) .18s;transform:none;filter:none}
+#home.out{opacity:0;transform:none;filter:none;pointer-events:none}
+#home.out .hero>*{animation:heroOut .6s var(--eio) calc(var(--i,0)*40ms) both}
+#home.out #enter::after{animation:none}
+#home.out::before,#home.out::after,#home.out #snow i{animation-play-state:paused}
+@keyframes heroOut{to{opacity:0;transform:translate3d(0,-16px,0) scale(.97)}}
+#home{will-change:opacity}
+aside,main,footer{will-change:transform}aside>:nth-child(-n+6){will-change:transform,opacity}
+body.entering aside.l{animation:wsL .9s var(--eo) .16s backwards}
+body.entering aside.r{animation:wsR .9s var(--eo) .26s backwards}
+body.entering main{animation:wsM 1.05s var(--eo) .1s backwards}
+body.entering footer{animation:wsF .8s var(--eo) .55s backwards}
+body.entering aside>:nth-child(-n+6){animation:wsItem .7s var(--eo) calc(.3s + var(--i,0)*45ms) backwards}
+body.entering #zoom{animation:wsPop .7s var(--esp) .8s backwards}
+@keyframes wsL{from{opacity:0;transform:translate3d(-40px,0,0)}}@keyframes wsR{from{opacity:0;transform:translate3d(40px,0,0)}}
+@keyframes wsM{from{opacity:0;transform:translate3d(0,14px,0)}}@keyframes wsF{from{opacity:0;transform:translate3d(0,100%,0)}}
+@keyframes wsItem{from{opacity:0;transform:translate3d(0,10px,0)}}@keyframes wsPop{from{opacity:0;transform:scale(.8)}}
+
+/* ===== PRO DARK REDESIGN (neutral, desktop-style) + RENAMER ===== */
+:root{--bg:#09090b;--p:#101113;--p2:#16171a;--p3:#1e2024;--b:#25272c;--t:#ececf0;--m:#8a8d96;--a:#9db8ff;--a2:#7b9cf0;--silver:#c3c6ce;--ok:#6fdc9f;--err:#ff8a98;--ring:#9db8ff;--lw:236px;--rw:300px;--chk1:#26282c;--chk2:#1b1d20;--glow:0 0 0 1px #9db8ff2e,0 6px 20px #0006}
+body{background:var(--bg);font-size:13.5px}
+aside{background:var(--p);padding:0;gap:0;overflow:hidden}aside.r{padding:14px;gap:14px;overflow:auto}
+button,select,input[type=text],input[type=number]{background:var(--p2);border-radius:8px;min-height:32px}
+button:hover:not(:disabled){background:var(--p3);box-shadow:none;border-color:#3a3d44}
+button.pri{background:#ececf0;border-color:#ececf0;color:#09090b;box-shadow:none}button.pri:hover:not(:disabled){background:#fff;border-color:#fff}
+details{background:var(--p2)}details:hover{border-color:#3a3d44}
+h2{color:var(--m);font-size:10.5px;letter-spacing:.14em;margin:4px 0 0}h2::before{display:none}
+main{background:#060607}
+.brand{font-size:12px;letter-spacing:.1em;text-transform:uppercase;padding:16px 16px 14px;margin:0;border-bottom:1px solid var(--b);flex:none}.brand .ic{color:#fff}
+.tg .pill{background:#23262c;border-color:#3b3f47;box-shadow:none}.tg button.on{background:transparent}.tg button.on,.sl.on{box-shadow:none}
+.tx.on{box-shadow:none;border-color:#4a4f59}.p3t.use{box-shadow:none}
+#zoom{background:#101113f0}
+#toast{background:#1d1215}#toast.ok{background:#0f1f19}
+#home{background:radial-gradient(ellipse 70% 55% at 50% 0%,#24262c,transparent 70%),#08080a}
+#home::before{background:#4a5160;opacity:.16}#home::after{background:#6b7280;opacity:.1}
+.hero .logo{color:#fff;filter:none}.hero h1.big{background:linear-gradient(180deg,#fff,#9a9ea8);-webkit-background-clip:text;background-clip:text}
+#enter,#enter:hover:not(:disabled){box-shadow:0 10px 40px #0009}
+#p3d,#p3d header,#p3dSide,#p3dBar,#p3dStrip{background:var(--p)}#p3d{background:var(--bg)}
+#p3dView{background:radial-gradient(ellipse at 50% 35%,#1a1c20,transparent 70%)}
+#p3d header,#p3dBar,#p3dStrip,#p3dSide{border-color:var(--b)}
+/* sidebar navigation */
+.nav{display:flex;flex-direction:column;padding:10px;gap:2px;overflow:auto;flex:1;scrollbar-width:thin;scrollbar-color:var(--b) transparent}
+.gl{font-size:10px;letter-spacing:.16em;color:#62656d;padding:16px 10px 6px;font-weight:600}
+.nv{justify-content:flex-start;width:100%;background:transparent;border:1px solid transparent;border-radius:8px;padding:7px 10px;min-height:36px;color:var(--m);font-weight:500;position:relative}
+.nv:hover:not(:disabled){background:var(--p2);color:var(--t);transform:none;border-color:transparent}
+.nv.on{background:var(--p3);color:#fff}.nv.on::before{content:"";position:absolute;left:-10px;top:9px;bottom:9px;width:2px;border-radius:2px;background:#fff}
+.nv.top{background:var(--p2);border-color:var(--b);color:var(--t);margin-bottom:2px}.nv.top:hover:not(:disabled){border-color:#3a3d44;background:var(--p3)}
+/* views */
+.view{position:fixed;left:var(--lw);right:var(--rw);top:0;bottom:28px;z-index:7;background:var(--bg);display:flex;flex-direction:column;gap:14px;padding:20px 24px;opacity:0;visibility:hidden;transform:translate3d(0,10px,0);transition:opacity .3s var(--eo),transform .45s var(--eo),visibility 0s linear .45s}
+.view.on{opacity:1;visibility:visible;transform:none;transition:opacity .3s var(--eo),transform .45s var(--eo),visibility 0s}
+.vh{display:flex;align-items:center;gap:10px;flex:none}.vh h3{margin:0 auto 0 0;font-size:11px;letter-spacing:.14em;color:var(--m);font-weight:600;text-transform:uppercase}.vh input[type=text]{width:220px}
+.dzone{flex:none;border:1px dashed #34373e;border-radius:14px;padding:20px;text-align:center;color:var(--m);transition:border-color .2s,background-color .2s,transform .3s var(--eo)}
+.dzone b{display:block;color:var(--t);letter-spacing:.08em;margin-bottom:4px}.dzone p{margin:0 0 12px;font-size:12.5px}.dzone .row{justify-content:center;max-width:300px;margin:0 auto}
+.dzone.hv{border-color:var(--a);background:#9db8ff0d;transform:scale(1.005)}
+.tbl{flex:1;min-height:0;overflow:auto;border:1px solid var(--b);border-radius:12px;background:var(--p);scrollbar-width:thin;scrollbar-color:var(--b) transparent;--c:24px 28px 20px minmax(0,1.3fr) minmax(0,1.1fr) 46px 64px}
+.th,.rw{display:grid;grid-template-columns:var(--c);align-items:center;gap:10px;padding:0 14px}
+.th{position:sticky;top:0;z-index:2;height:34px;background:var(--p);border-bottom:1px solid var(--b);font-size:10.5px;letter-spacing:.12em;color:var(--m);text-transform:uppercase}
+.gh{display:flex;gap:10px;align-items:center;padding:9px 14px;background:#0c0c0e;border-bottom:1px solid var(--b);font-weight:600;font-size:12.5px}.gh small{margin-left:auto;color:var(--m);font-weight:400}
+.rw{height:36px;border-bottom:1px solid #18191c;font:12.5px Consolas,"Cascadia Mono",monospace;cursor:default;transition:background-color .15s,opacity .2s}.rw:hover{background:var(--p2)}
+.rw>*{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rw .or{color:var(--m)}.rw .ix{color:#555860}.rw .sz{text-align:right;color:var(--m)}.rw.off{opacity:.45}
+.rw.chg b{color:var(--ok)}.rw.bad b,.rw.bad .st{color:var(--err)}.rw .st{color:#4c4f57;display:flex}.rw.chg .st{color:var(--ok)}.rw .st .ic{width:15px;height:15px}
+.bdg{font:600 10px "Segoe UI",sans-serif;letter-spacing:.06em;padding:2px 6px;border:1px solid var(--b);border-radius:5px;color:var(--m);text-align:center}
+.emp{padding:48px 20px;text-align:center;color:var(--m)}
+.act{display:flex;gap:8px;align-items:center;flex:none}.act #rnSum{margin-right:auto;color:var(--m)}.act #rnSum.err{color:var(--err)}
+.fl{flex-direction:column;align-items:stretch;gap:5px;color:var(--m);font-size:12px}.fl input,.fl select{width:100%}
+.rp{display:flex;flex-direction:column;gap:10px}
+.stats{display:flex;flex-direction:column;gap:6px}.stats div{display:flex;align-items:center;gap:10px;padding:8px 10px;border:1px solid var(--b);border-radius:9px;background:var(--p2)}.stats b{margin-left:auto}.stats small{color:var(--m);min-width:56px;text-align:right}
+#rEdit,#rFiles,#rRen{display:flex;flex-direction:column;gap:10px}#rFiles,#rRen{display:none}
+body[data-view=files] #rEdit,body[data-view=renamer] #rEdit{display:none}body[data-view=files] #rFiles,body[data-view=renamer] #rRen{display:flex;animation:fade .35s var(--eo)}
+#ped{max-height:250px;overflow:auto;scrollbar-width:thin;scrollbar-color:var(--b) transparent}
+</style></head><body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>
+<symbol id="i-logo" viewBox="0 0 24 24"><path d="M12 2v20M3.34 7l17.32 10M3.34 17 20.66 7M9.5 3.8 12 6l2.5-2.2M9.5 20.2 12 18l2.5 2.2"/></symbol>
+<symbol id="i-open" viewBox="0 0 24 24"><path d="M6 14l1.5-2.9A2 2 0 0 1 9.24 10H20a2 2 0 0 1 1.94 2.5l-1.54 6a2 2 0 0 1-1.95 1.5H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h3.9a2 2 0 0 1 1.69.9l.81 1.2a2 2 0 0 0 1.67.9H18a2 2 0 0 1 2 2v2"/></symbol>
+<symbol id="i-area" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></symbol>
+<symbol id="i-pen" viewBox="0 0 24 24"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></symbol>
+<symbol id="i-cut" viewBox="0 0 24 24"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M20 4 8.12 15.88M14.47 14.48 20 20M8.12 8.12 12 12"/></symbol>
+<symbol id="i-grad" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 3v18M15 3v18" stroke-dasharray="2 2"/></symbol>
+<symbol id="i-undo" viewBox="0 0 24 24"><path d="M3 7v6h6"/><path d="M21 17a9 9 0 0 0-9-9 9 9 0 0 0-6 2.3L3 13"/></symbol>
+<symbol id="i-redo" viewBox="0 0 24 24"><path d="M21 7v6h-6"/><path d="M3 17a9 9 0 0 1 9-9 9 9 0 0 1 6 2.3l3 2.7"/></symbol>
+<symbol id="i-eye" viewBox="0 0 24 24"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></symbol>
+<symbol id="i-export" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/></symbol>
+<symbol id="i-save" viewBox="0 0 24 24"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2Z"/><path d="M17 21v-8H7v8M7 3v5h8"/></symbol>
+<symbol id="i-cube" viewBox="0 0 24 24"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="M3.3 7 12 12l8.7-5M12 22V12"/></symbol>
+<symbol id="i-shirt" viewBox="0 0 24 24"><path d="M20.38 3.46 16 2a4 4 0 0 1-8 0L3.62 3.46a2 2 0 0 0-1.34 2.23l.58 3.47a1 1 0 0 0 .99.84H6v10c0 1.1.9 2 2 2h8a2 2 0 0 0 2-2V10h2.15a1 1 0 0 0 .99-.84l.58-3.47a2 2 0 0 0-1.34-2.23Z"/></symbol>
+<symbol id="i-palette" viewBox="0 0 24 24"><circle cx="13.5" cy="6.5" r=".6"/><circle cx="17.5" cy="10.5" r=".6"/><circle cx="8.5" cy="7.5" r=".6"/><circle cx="6.5" cy="12.5" r=".6"/><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.93 0 1.65-.75 1.65-1.69 0-.44-.18-.84-.44-1.13-.29-.29-.44-.65-.44-1.13a1.64 1.64 0 0 1 1.67-1.67h2c3.05 0 5.55-2.5 5.55-5.55C21.97 6.01 17.46 2 12 2Z"/></symbol>
+<symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></symbol>
+<symbol id="i-full" viewBox="0 0 24 24"><path d="M8 3H5a2 2 0 0 0-2 2v3M21 8V5a2 2 0 0 0-2-2h-3M3 16v3a2 2 0 0 0 2 2h3M16 21h3a2 2 0 0 0 2-2v-3"/></symbol>
+<symbol id="i-prev" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></symbol>
+<symbol id="i-next" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></symbol>
+<symbol id="i-swap" viewBox="0 0 24 24"><path d="M8 3 4 7l4 4M4 7h16M16 21l4-4-4-4M20 17H4"/></symbol>
+<symbol id="i-auto" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></symbol>
+<symbol id="i-drop" viewBox="0 0 24 24"><path d="M12 22a7 7 0 0 0 7-7c0-2-1-3.9-3-5.5s-3.5-4-4-6.5c-.5 2.5-2 4.9-4 6.5C6 11.1 5 13 5 15a7 7 0 0 0 7 7Z"/></symbol>
+<symbol id="i-spark" viewBox="0 0 24 24"><path d="M9.9 2.1 11 5.5l3.4 1.1-3.4 1.1-1.1 3.4-1.1-3.4-3.4-1.1 3.4-1.1ZM18 12l.8 2.2L21 15l-2.2.8L18 18l-.8-2.2L15 15l2.2-.8Z"/></symbol>
+</defs></svg>
+<div id="busy" role="progressbar" aria-label="Working" aria-hidden="true"></div>
+<aside class="l">
+ <h1><svg class="ic" aria-hidden="true"><use href="#i-logo"/></svg>FiveM Texture Studio</h1>
+ <button class="pri" id="bOpen" title="Open texture (Ctrl+O)"><svg class="ic" aria-hidden="true"><use href="#i-open"/></svg> Open Texture</button>
+ <h2>Colors</h2><div class="row" id="sw"></div>
+ <input type="color" id="col" value="#d62828" title="Pick the new color">
+ <input type="text" id="hex" value="#d62828" title="HEX color">
+ <p id="hint" style="color:var(--m);margin:0">Click an area to paint it. Shift+click uses the next color.</p>
+ <h2>Tool</h2><div class="tg" id="tools"><button data-t="area" class="on" title="Click an area to paint it (Shift+click = next color)"><svg class="ic" aria-hidden="true"><use href="#i-area"/></svg> Area</button><button data-t="lasso" title="Draw a free selection with the mouse and paint it"><svg class="ic" aria-hidden="true"><use href="#i-pen"/></svg> Custom</button><button data-t="split" title="Drag a line: the two sides get two different colors"><svg class="ic" aria-hidden="true"><use href="#i-cut"/></svg> Split</button><button data-t="grad" title="Drag to blend one color into the next"><svg class="ic" aria-hidden="true"><use href="#i-grad"/></svg> Gradient</button></div>
+ <h2>Edit</h2>
+ <div class="row"><button id="bUndo" title="Undo (Ctrl+Z)"><svg class="ic" aria-hidden="true"><use href="#i-undo"/></svg> Undo</button><button id="bRedo" title="Redo (Ctrl+Y)"><svg class="ic" aria-hidden="true"><use href="#i-redo"/></svg> Redo</button></div>
+ <button id="bReset" title="Revert the whole texture to the original (undoable)">Reset all</button>
+ <button id="bCmp" title="Hold to see the original"><svg class="ic" aria-hidden="true"><use href="#i-eye"/></svg> Hold: Before / After</button>
+ <h2>File</h2>
+ <button class="pri" id="bExport" title="Export PNG / DDS (Ctrl+S)"><svg class="ic" aria-hidden="true"><use href="#i-export"/></svg> Export…</button>
+ <button id="bSaveP" title="Save project to continue editing later"><svg class="ic" aria-hidden="true"><use href="#i-save"/></svg> Save project</button>
+ <h2>FiveM Ped</h2><button id="bPv" title="3D preview of imported YDD / YDR models with live texture updates"><svg class="ic" aria-hidden="true"><use href="#i-cube"/></svg> 3D Ped Preview</button><button class="pri" id="bPed" title="Import YTD / YDD / YDR files or a whole ped folder"><svg class="ic" aria-hidden="true"><use href="#i-shirt"/></svg> Import FiveM Ped</button><button id="bRc" title="Recolor every texture of the ped at once"><svg class="ic" aria-hidden="true"><use href="#i-palette"/></svg> Full Ped Recolor</button><div id="ped"></div>
+</aside>
+<main id="main"><div id="stage"><canvas id="cv"></canvas><canvas id="ov"></canvas></div>
+ <div id="zoom"><button id="zi" title="Zoom in" aria-label="Zoom in">＋</button><button id="zo" title="Zoom out" aria-label="Zoom out">－</button><button id="z1" title="Show at 100% size">1:1</button><button id="zf" title="Fit the texture to the window">Fit</button></div></main>
+<aside class="r">
+ <h2>Paint</h2>
+ <div><label for="det">Printed text &amp; logos</label><select id="det" style="width:100%" title="Recolor entire selected area: everything inside the clicked garment area changes, including colors inside printed text, logos and graphics. Preserve original details: prints, text and patterns keep their colors."><option value="all">Recolor entire selected area</option><option value="keep">Preserve original details</option></select></div>
+ <div id="reachW"><label for="reach">Detail reach <span class="v" id="reachV">Auto</span></label><input type="range" id="reach" min="0" max="40" value="0" title="How thick a print can be and still be included when it runs off the edge of the garment area. Auto fits most textures; raise it if part of a big logo is left behind."></div>
+ <div><label for="tol">Tolerance <span class="v" id="tolV">24</span></label><input type="range" id="tol" min="0" max="120" value="24" title="Higher = selects a wider range of similar colors"></div>
+ <div><label for="str">Strength <span class="v" id="strV">100%</span></label><input type="range" id="str" min="5" max="100" value="100" title="How strongly the new color replaces the old one"></div>
+ <label title="Keeps folds, shadows and details of the garment"><input type="checkbox" id="shade" checked> Keep shading &amp; details</label>
+ <details><summary>Advanced Settings</summary>
+  <label title="Off: only the connected area. On: every area in the texture with a similar color"><input type="checkbox" id="glob"> Paint all similar areas (not only connected)</label>
+  <div class="row"><input type="number" id="R" min="0" max="255" value="214" title="R"><input type="number" id="G" min="0" max="255" value="40" title="G"><input type="number" id="B" min="0" max="255" value="40" title="B"></div>
+  <label><input type="checkbox" id="cmp"> Show original (before)</label>
+  <button id="bBackup" title="Save the untouched original as PNG">Save backup copy of original</button>
+ </details>
+ <h2>Protection &amp; Compare</h2>
+ <select id="pTool" style="width:100%" title="Protect parts of the texture so no tool can change them"><option value="">Protection tool: off (normal painting)</option><option value="pa">🛡 Protect area (click)</option><option value="pb">🛡 Protect brush</option><option value="ua">Remove protection – area (click)</option><option value="ub">Remove protection – brush</option></select>
+ <div><label for="pSize">Brush size <span class="v" id="pSizeV">12</span></label><input type="range" id="pSize" min="1" max="80" value="12" title="Size of the protection brush"></div>
+ <div class="row"><button id="pSel" title="Protect the area currently selected with the Paint tool">Protect selection</button><button id="pClear">Remove all</button></div>
+ <label><input type="checkbox" id="pShow" checked> Show protected areas (red)</label>
+ <label><input type="checkbox" id="split"> Before | After split view</label><input type="range" id="splitX" min="5" max="95" value="50" title="Move the Before | After divider">
+ <details><summary>How protection works</summary><p class="note">Protected pixels (color + alpha) always stay exactly as in the original, for every tool, every export and the 3D preview. Area click uses Tolerance; Shift+click protects all similar pixels in the texture. Protection is part of History, so Undo/Redo work.</p></details>
+ <h2>History</h2><div id="hist"></div>
+</aside>
+<footer><span id="sInfo">No texture loaded</span><span id="sPos"></span><span id="sZ" style="margin-left:auto"></span></footer>
+
+<div id="home"><div id="snow"></div><div class="hero">
+ <svg class="ic logo" aria-hidden="true"><use href="#i-logo"/></svg>
+ <h1 class="big">Welcome Back</h1><p class="sub">Your creative workspace is ready.</p>
+ <button class="pri" id="enter">Enter Workspace</button>
+ <div class="quick"><button onclick="$('#bPed').click()" title="Import YTD / YDD / YDR files or a whole ped folder"><svg class="ic" aria-hidden="true"><use href="#i-shirt"/></svg> Import FiveM Ped</button>
+ <button onclick="$('#bOpen').click()" title="DDS / PNG / JPG / TGA / BMP"><svg class="ic" aria-hidden="true"><use href="#i-open"/></svg> Open Texture</button>
+ <button onclick="$('#bOpenP').click()" title="Continue a saved .fts project">Open Project</button></div>
+ <details><summary>Quick help</summary><ul><li>Click = paint area · drag = pan · wheel = zoom</li><li>Ctrl+O open · Ctrl+Z / Ctrl+Y undo / redo · Ctrl+S export</li><li>Drag YTD / YDD files or a whole ped folder into the window, pick a texture, recolor, then Export → YTD</li><li>3D preview: [ ] = previous / next texture · C = compare</li></ul></details>
+ <p class="dd">Tip: drag &amp; drop a file anywhere to start.</p></div></div>
+<dialog id="dlg"><h1>Export</h1>
+ <select id="fmt" style="width:100%" aria-label="Export format"><option value="png">PNG</option><option value="dxt5">DDS – DXT5 (BC3, with alpha)</option><option value="dxt1">DDS – DXT1 (BC1, smaller)</option><option value="rgba">DDS – Uncompressed A8R8G8B8</option><option value="ytd">YTD – save back into the original file (all edited textures)</option><option value="ytdall">YTD – export ALL edited YTD files (every imported ped YTD)</option></select>
+ <label><input type="checkbox" id="mips" checked> Generate mipmaps (DDS)</label>
+ <input type="text" id="fname" style="width:100%" aria-label="File name">
+ <p style="color:var(--m);font-size:12px">Original resolution and alpha are preserved. Chrome/Edge ask where to save and confirm before overwriting.</p>
+ <div class="row"><button id="dCancel">Cancel</button><button class="pri" id="dOk">Export</button></div></dialog>
+<dialog id="dped"><h1>Import FiveM Ped</h1><p style="color:var(--m)">Select YTD (textures) and YDD / YDR (models) files, or a whole ped folder. In the file window press <b>Ctrl+A</b> to select everything, or use <b>Ctrl-click</b> / <b>Shift-click</b> to pick several files – they are all imported together and duplicates are skipped. You can also drag them into the window.</p>
+ <button class="pri" id="pFiles" style="width:100%" title="Select one or many files (Ctrl+A, Ctrl-click, Shift-click)">Select files…</button><button id="pDir" style="width:100%">Select a folder…</button><button id="pX" style="width:100%">Close</button></dialog>
+<dialog id="drc"><h1>Full Ped Recolor</h1>
+ <label>Source color (to replace)</label><div class="row"><input type="color" id="rcS" value="#2f5fd0"><input type="text" id="rcSx" value="#2f5fd0"></div>
+ <div class="row"><button id="rcPick" title="Click a color on the open texture"><svg class="ic" aria-hidden="true"><use href="#i-drop"/></svg> Pick from image</button><button id="rcAuto" title="Finds the main colored area of the selected textures"><svg class="ic" aria-hidden="true"><use href="#i-spark"/></svg> Auto-detect</button></div>
+ <label>Target color</label><div class="row"><input type="color" id="rcT" value="#d62828"><input type="text" id="rcTx" value="#d62828"></div>
+ <div><label for="rcTol">Tolerance <span class="v" id="rcTv">30</span></label><input type="range" id="rcTol" min="0" max="100" value="30" title="How different from the source color a pixel may be and still be changed"></div>
+ <select id="rcMode" style="width:100%" aria-label="Recolor mode" title="Full Recolor changes everything inside the clothing area, including multicolored text, logos and prints. Preserve Original Details recolors only the clothing and keeps text, logos, prints, tattoos, zippers, buttons and stitching as they are"><option value="full">Full Recolor – everything inside the clothing area</option><option value="keep">Preserve Original Details – keep text, logos, zippers…</option></select>
+ <label title="Never recolors exposed skin or tattoos: every solid area matching the skin color below (plus the tattoo ink inside it) is left exactly as it was, in Full Recolor and in Preserve mode"><input type="checkbox" id="rcSkin" checked> Protect exposed skin &amp; tattoos</label>
+ <div class="row"><input type="color" id="rcSk" value="#c8967a" aria-label="Skin color"><input type="text" id="rcSkx" value="#c8967a"><button id="rcSkPick" title="Click a skin area on the open texture"><svg class="ic" aria-hidden="true"><use href="#i-drop"/></svg> Pick skin</button></div>
+ <label title="Recolors only the connected region you picked with the eyedropper (in the texture you picked it in). Other selected textures: only large solid regions of that color – never whites, blacks, greys, small parts or thin details"><input type="checkbox" id="rcOnly" checked> Only the region I picked (eyedropper)</label>
+ <label><input type="checkbox" id="rcSh" checked> Keep shading, folds &amp; details</label>
+ <label><input type="checkbox" id="rcLive" checked> Live preview on the open texture</label>
+ <select id="rcScope" style="width:100%"><option value="sel">Selected textures (✓ in the list)</option><option value="all">All textures</option></select>
+ <div class="row"><button id="rcAll">Select all</button><button id="rcNone">Select none</button></div>
+ <p id="rcInfo" style="color:var(--m);margin:0"></p>
+ <button class="pri" id="rcGo" style="width:100%">Change All Colors</button>
+ <div class="row"><button id="rcUndo" title="Undo the last Change All Colors in every texture"><svg class="ic" aria-hidden="true"><use href="#i-undo"/></svg> Undo all</button><button id="rcClose">Close</button></div></dialog>
+<input type="file" id="fpm" hidden multiple accept=".ytd,.ydd,.ydr"><input type="file" id="fpd" hidden webkitdirectory multiple>
+<input type="file" id="fi" hidden multiple accept=".dds,.png,.jpg,.jpeg,.tga,.bmp,.ytd,.ydd,.ydr"><input type="file" id="fp" hidden accept=".fts">
+<button id="bOpenP" hidden></button><div id="toast" role="status" aria-live="polite"></div>
+<div id="p3d"><header><b><svg class="ic" aria-hidden="true"><use href="#i-cube"/></svg> 3D Ped Preview</b>
+<div class="seg" role="group" aria-label="Camera view"><button data-v="front" title="View from the front">Front</button><button data-v="back" title="View from the back">Back</button><button data-v="left" title="View from the left">Left</button><button data-v="right" title="View from the right">Right</button><button data-v="top" title="View from above">Top</button><button id="p3dFit" title="Fit the whole model in view (double-click the model)">Fit</button></div>
+<button id="p3dFs" title="Full screen on/off"><svg class="ic" aria-hidden="true"><use href="#i-full"/></svg> Fullscreen</button><button id="p3dX" title="Close the 3D preview" aria-label="Close 3D preview"><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg></button></header>
+<div id="p3dBody"><div id="p3dCol"><div id="p3dView"><canvas id="p3dGl"></canvas><canvas id="p3dSnap"></canvas><div id="p3dMsg" role="status" aria-live="polite"></div><div id="p3dHint"></div><div id="p3dDrop"></div><div id="p3dFlash"></div></div>
+<div id="p3dBar"><div id="p3dSelTxt"></div>
+<div class="bt"><button id="p3dPrev" title="Previous texture for this item  ( [ )" aria-label="Previous texture"><svg class="ic" aria-hidden="true"><use href="#i-prev"/></svg></button><button id="p3dNext" title="Next texture for this item  ( ] )" aria-label="Next texture"><svg class="ic" aria-hidden="true"><use href="#i-next"/></svg></button><button id="p3dCmp" title="Flip between the texture before and after your last change  ( C )"><svg class="ic" aria-hidden="true"><use href="#i-swap"/></svg> Compare</button><button id="p3dAuto" title="Go back to the texture the model asks for"><svg class="ic" aria-hidden="true"><use href="#i-auto"/></svg> Auto</button></div>
+<label title="Apply to every part of this item that uses the same texture"><input type="checkbox" id="p3dWhole" checked> Whole item</label></div>
+<div id="p3dStrip"></div><input type="file" id="p3dFile" accept=".png,.jpg,.jpeg,.bmp,.dds,.tga,image/*" multiple hidden></div>
+<div id="p3dSide">
+<button class="pri" id="p3dLoad" style="width:100%" title="Read the imported YDD / YDR models again and show them">Load / refresh models</button>
+<h3>Models (YDD / YDR)</h3><div id="p3dModels"><span style="color:var(--m)">Import a ped first (🧥 Import FiveM Ped), then press Load.</span></div>
+<details><summary>Per-part textures (advanced)</summary><div id="p3dMats"></div></details>
+<h3>View</h3>
+<label>Mode <select id="p3dMode"><option value="0">Texture</option><option value="1">UV checker (u=red, v=green)</option></select></label>
+<label><input type="checkbox" id="p3dRot"> Auto-rotate 360°</label>
+<label><input type="checkbox" id="p3dWire"> Wireframe</label>
+<label><input type="checkbox" id="p3dAlpha"> Texture alpha cut-out</label>
+<label title="Show the original textures without your edits, to see what changed"><input type="checkbox" id="p3dOrig"> Show before edits</label>
+<label title="Keep the selected part tinted blue"><input type="checkbox" id="p3dKeep"> Keep selection highlighted</label>
+<label>Background <input type="color" id="p3dBg" value="#1b2433"></label>
+<details><summary>Lighting</summary>
+<label><input type="checkbox" id="p3dUnlit"> Unlit (flat texture)</label>
+<label><input type="checkbox" id="p3dLcam" checked> Light follows camera</label>
+<label>Ambient <input type="range" id="p3dAmb" min="0" max="100" value="45"></label>
+<label>Key light <input type="range" id="p3dKey" min="0" max="150" value="80"></label>
+<label>Light yaw <input type="range" id="p3dLy" min="-180" max="180" value="-35"></label>
+<label>Light height <input type="range" id="p3dLp" min="-80" max="80" value="35"></label>
+</details>
+<details><summary>Diagnostics (for troubleshooting)</summary><div id="p3dLog"></div></details>
+<div style="color:var(--m);margin-top:6px">Drag = rotate · right-drag / Shift-drag = pan · wheel = zoom · double-click = fit</div>
+</div></div></div>
+
+<script>
+(function(){
+const RM=matchMedia('(prefers-reduced-motion: reduce)'),EO='cubic-bezier(.16,1,.3,1)';
+window.MOTION={RM,EO};
+/* ---- list morphing: keeps DOM nodes alive so selection/state changes transition instead of flashing ---- */
+function leave(el){if(RM.matches){el.remove();return}el.classList.add('leaving');const a=el.animate([{opacity:1,transform:'none'},{opacity:0,transform:'translate3d(-8px,0,0)'}],{duration:150,easing:'ease-in'});a.onfinish=()=>el.remove()}
+function enter(el,i){if(RM.matches)return;el.style.setProperty('--d',Math.min(i,14)*22+'ms');el.classList.add('enter');el.addEventListener('animationend',()=>{el.classList.remove('enter');el.style.removeProperty('--d')},{once:true})}
+function syncAttrs(a,b){for(const n of[...a.attributes])if(!b.hasAttribute(n.name))a.removeAttribute(n.name);for(const n of[...b.attributes])if(a.getAttribute(n.name)!==n.value)a.setAttribute(n.name,n.value)}
+function syncNode(x,y){if(x.nodeType!==y.nodeType||x.nodeName!==y.nodeName){x.replaceWith(y);return}
+ if(x.nodeType!==1){if(x.nodeValue!==y.nodeValue)x.nodeValue=y.nodeValue;return}
+ syncAttrs(x,y);if(x.nodeName==='INPUT'){x.checked=y.checked}if(x.nodeName==='OPTION')x.selected=y.selected;syncKids(x,y,false)}
+function syncKids(a,b,top){const ac=[...a.childNodes].filter(n=>!(n.classList&&n.classList.contains('leaving'))),bc=[...b.childNodes],n=Math.max(ac.length,bc.length);
+ for(let i=0;i<n;i++){const x=ac[i],y=bc[i];
+  if(!y){if(top&&x.nodeType===1)leave(x);else x.remove();continue}
+  if(!x){a.appendChild(y);if(top&&y.nodeType===1)enter(y,i);continue}
+  if(top&&(x.nodeType!==y.nodeType||x.nodeName!==y.nodeName)){x.replaceWith(y);if(y.nodeType===1)enter(y,i);continue}
+  syncNode(x,y)}}
+window.morphInto=function(el,html,sig){if(el.__h===html&&el.__s===sig)return;const rebuild=sig!==undefined&&el.__s!==undefined&&el.__s!==sig;el.__h=html;el.__s=sig;
+ const t=document.createElement('template');t.innerHTML=html;if(rebuild)el.replaceChildren();syncKids(el,t.content,true)};
+/* ---- texture switch in the 2D editor ---- */
+window.texIn=function(){if(RM.matches)return;for(const id of['cv','ov']){const e=document.getElementById(id);e&&e.animate([{opacity:0,scale:'.965'},{opacity:1,scale:'1'}],{duration:480,easing:EO})}};
+/* ---- dialogs: animated close (open is CSS) ---- */
+const dc=HTMLDialogElement.prototype.close;
+HTMLDialogElement.prototype.close=function(r){if(!this.open||this.classList.contains('closing')||RM.matches)return dc.call(this,r);this.classList.add('closing');setTimeout(()=>{this.classList.remove('closing');dc.call(this,r)},190)};
+document.addEventListener('cancel',e=>{if(e.target instanceof HTMLDialogElement){e.preventDefault();e.target.close()}},true);
+/* ---- welcome -> workspace ---- */
+let leaving=false;
+window.leaveHome=function(){const h=document.getElementById('home'),b=document.body;if(!h||h.style.display==='none'||leaving)return;leaving=true;
+ document.querySelectorAll('aside').forEach(a=>[...a.children].forEach((c,i)=>c.style.setProperty('--i',i)));
+ h.querySelectorAll('.hero>*').forEach((e,i)=>e.style.setProperty('--i',i));
+ if(RM.matches){h.style.display='none';b.classList.add('ready');leaving=false;return}
+ b.classList.add('entering');h.classList.add('out');
+ setTimeout(()=>{h.style.display='none'},1000);
+ setTimeout(()=>{b.classList.remove('entering');b.classList.add('ready');leaving=false},1750)};
+document.addEventListener('DOMContentLoaded',()=>{
+ /* sliding highlight for segmented tool picker */
+ document.querySelectorAll('.tg').forEach(g=>{const p=document.createElement('i');p.className='pill';g.prepend(p);
+  const place=anim=>{const b=g.querySelector('button.on');if(!b){p.style.opacity=0;return}p.style.opacity=1;if(!anim)p.style.transition='none';
+   p.style.width=b.offsetWidth+'px';p.style.height=b.offsetHeight+'px';p.style.transform='translate3d('+b.offsetLeft+'px,'+b.offsetTop+'px,0)';if(!anim){p.offsetWidth;p.style.transition=''}};
+  new MutationObserver(()=>place(true)).observe(g,{attributes:true,attributeFilter:['class'],subtree:true});new ResizeObserver(()=>place(false)).observe(g);place(false)});
+ /* soft text swap for status / hint / selection text (only when the text really changed) */
+ for(const id of['sInfo','hint','p3dSelTxt']){const el=document.getElementById(id);if(!el)continue;let last=el.textContent;
+  new MutationObserver(()=>{const t=el.textContent;if(t===last)return;last=t;if(RM.matches)return;el.animate([{opacity:0,transform:'translate3d(0,4px,0)'},{opacity:1,transform:'none'}],{duration:260,easing:EO})}).observe(el,{childList:true,characterData:true,subtree:true})}
+});
+})();
+</script>
+<script>
+const $=s=>document.querySelector(s);
+let W=0,H=0,orig=null,hist=[[]],hp=0,active=false,fname='texture',hold=false;
+const cv=$('#cv'),ov=$('#ov'),ctx=cv.getContext('2d',{willReadFrequently:true}),octx=ov.getContext('2d');
+let z=1,px=0,py=0;
+function toast(m,ok){const t=$('#toast');t.textContent=m;t.className=(ok?'ok ':'')+'show';clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove('show'),ok?2200:5000)}
+const ops=()=>hist[hp];
+function commit(a){hist.length=hp+1;hist.push(a);hp++}
+const rgb=()=>{const h=$('#col').value;return[1,3,5].map(i=>parseInt(h.substr(i,2),16))};
+const L=(d,i)=>.299*d[i]+.587*d[i+1]+.114*d[i+2];
+function meanL(idx){let s=0;const d=orig.data;for(let k=0;k<idx.length;k++)s+=L(d,idx[k]*4);return s/Math.max(1,idx.length)}
+function cleanMask(M,w,h,rad,minPx,seedIdx){ /* keep only solid, connected regions: drops thin details (zippers, seams, stitching), tiny islands and anything not connected to the seed */
+ const n=w*h;let A=M;
+ if(rad>0){const step=(src,val)=>{const o=new Uint8Array(n);for(let i=0;i<n;i++){const x=i%w;
+   const c=src[i],l=x>0?src[i-1]:val,r=x<w-1?src[i+1]:val,u=i>=w?src[i-w]:val,dn=i<n-w?src[i+w]:val;
+   o[i]=val?(c&l&r&u&dn):(c|l|r|u|dn)}return o};
+  for(let k=0;k<rad;k++)A=step(A,1);for(let k=0;k<rad;k++)A=step(A,0);for(let i=0;i<n;i++)A[i]&=M[i]}
+ const out=new Uint8Array(n),seen=new Uint8Array(n);
+ for(let s0=0;s0<n;s0++){if(!A[s0]||seen[s0])continue;const comp=[s0];seen[s0]=1;let hasSeed=seedIdx==null||s0==seedIdx;
+  for(let q=0;q<comp.length;q++){const i=comp[q],x=i%w;let j;
+   if(x>0&&A[j=i-1]&&!seen[j]){seen[j]=1;comp.push(j)}if(x<w-1&&A[j=i+1]&&!seen[j]){seen[j]=1;comp.push(j)}
+   if(i>=w&&A[j=i-w]&&!seen[j]){seen[j]=1;comp.push(j)}if(i<n-w&&A[j=i+w]&&!seen[j]){seen[j]=1;comp.push(j)}
+   if(seedIdx!=null&&i==seedIdx)hasSeed=true}
+  if(comp.length>=minPx&&hasSeed)for(const i of comp)out[i]=1}
+ return out}
+const minRegion=n=>Math.max(64,Math.round(n*0.002));
+function makeOk(x,y,tol,shadeInv){const d=orig.data,s=(y*W+x)*4,sr=d[s],sg=d[s+1],sb=d[s+2],sa=d[s+3],at=16+tol;
+ /* shadeInv: compare colors along the garment's own color direction, so fold shadows and highlights of the same fabric are not mistaken for a different color */
+ const ss=sr*sr+sg*sg+sb*sb,chroma=shadeInv&&ss>0&&Math.max(sr,sg,sb)-Math.min(sr,sg,sb)>=30;
+ const ok=i=>{const j=i*4;if(Math.abs(d[j+3]-sa)>at)return false;const r=d[j],g=d[j+1],b=d[j+2];
+  if(chroma){const k=(r*sr+g*sg+b*sb)/ss;if(k<.6||k>1.7)return false;return (Math.abs(r-k*sr)+Math.abs(g-k*sg)+Math.abs(b-k*sb))/3<=tol}
+  return (Math.abs(r-sr)+Math.abs(g-sg)+Math.abs(b-sb))/3<=tol};
+
+ return ok}
+function fill(x,y,tol,glob,raw,shadeInv){const n=W*H,ok=makeOk(x,y,tol,shadeInv);
+ const out=[];
+ if(glob){const M=new Uint8Array(n);for(let i=0;i<n;i++)if(ok(i))M[i]=1;
+  const K=raw?M:cleanMask(M,W,H,2,minRegion(n));for(let i=0;i<n;i++)if(K[i])out.push(i);return Int32Array.from(out)}
+ const seen=new Uint8Array(n),st=[y*W+x];seen[st[0]]=1;
+ while(st.length){const i=st.pop();out.push(i);const cx=i%W;let j;
+  if(cx>0&&!seen[j=i-1]&&ok(j)){seen[j]=1;st.push(j)}
+  if(cx<W-1&&!seen[j=i+1]&&ok(j)){seen[j]=1;st.push(j)}
+  if(i>=W&&!seen[j=i-W]&&ok(j)){seen[j]=1;st.push(j)}
+  if(i<n-W&&!seen[j=i+W]&&ok(j)){seen[j]=1;st.push(j)}}
+ return Int32Array.from(out)}
+/* ---------- region builder: understands garment area vs. printed details ---------- */
+function chamfer(on,w,h){const n=w*h,D=new Uint16Array(n);let i=0;
+ for(let y=0;y<h;y++){for(let x=0;x<w;x++,i++){if(!on[i])continue;let v=(x>0?D[i-1]:0)+3,t;
+   t=(y>0?D[i-w]:0)+3;if(t<v)v=t;t=(x>0&&y>0?D[i-w-1]:0)+4;if(t<v)v=t;t=(x<w-1&&y>0?D[i-w+1]:0)+4;if(t<v)v=t;D[i]=v}}
+ for(let y=h-1;y>=0;y--){i=y*w+w-1;for(let x=w-1;x>=0;x--,i--){const c=D[i];if(!c)continue;let v=c,t;
+   t=(x<w-1?D[i+1]:0)+3;if(t<v)v=t;t=(y<h-1?D[i+w]:0)+3;if(t<v)v=t;t=(x<w-1&&y<h-1?D[i+w+1]:0)+4;if(t<v)v=t;t=(x>0&&y<h-1?D[i+w-1]:0)+4;if(t<v)v=t;D[i]=v}}
+ return D}
+function boxSum(a,w,h,R){const t=new Float32Array(w*h),o=new Float32Array(w*h);
+ for(let y=0;y<h;y++){let s=0;const r=y*w;for(let x=0;x<=Math.min(R,w-1);x++)s+=a[r+x];for(let x=0;x<w;x++){t[r+x]=s;const ad=x+R+1,sb=x-R;if(ad<w)s+=a[r+ad];if(sb>=0)s-=a[r+sb]}}
+ for(let x=0;x<w;x++){let s=0;for(let y=0;y<=Math.min(R,h-1);y++)s+=t[y*w+x];for(let y=0;y<h;y++){o[y*w+x]=s;const ad=y+R+1,sb=y-R;if(ad<h)s+=t[ad*w+x];if(sb>=0)s-=t[sb*w+x]}}
+ return o}
+/* shading for pixels that were not part of the base color: borrowed smoothly from the surrounding garment, so a logo/letter takes the same folds & shadows instead of its own print luminance */
+function shadeField(idx,base,L0){const d=orig.data,k=idx.length,out=new Float32Array(k),rat=L0>=20;let nD=0,x0=W,y0=H,x1=0,y1=0;
+ for(let a=0;a<k;a++){const i=idx[a];if(base[i]){const l=L(d,i*4);out[a]=rat?Math.min(l/L0,2.5):l-L0}else nD++;const x=i%W,y=(i/W)|0;if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y}
+ if(!nD)return out;
+ const cw=x1-x0+1,ch=y1-y0+1,f=Math.max(1,Math.ceil(Math.max(cw,ch)/200)),gw=Math.ceil(cw/f),gh=Math.ceil(ch/f),num=new Float32Array(gw*gh),den=new Float32Array(gw*gh);
+ for(let a=0;a<k;a++){const i=idx[a];if(!base[i])continue;const c=(((((i/W)|0)-y0)/f|0)*gw)+(((i%W)-x0)/f|0);num[c]+=out[a];den[c]+=1}
+ const F=new Float32Array(gw*gh),done=new Uint8Array(gw*gh);let left=gw*gh;const thr=f*f*.25;
+ for(const R of[0,1,2,4,8,16,32,64,128,256]){const bn=R?boxSum(num,gw,gh,R):num,bd=R?boxSum(den,gw,gh,R):den;
+  for(let c=0;c<F.length;c++)if(!done[c]&&bd[c]>=thr){F[c]=bn[c]/bd[c];done[c]=1;left--}if(!left)break}
+ if(left)for(let c=0;c<F.length;c++)if(!done[c])F[c]=rat?1:0;
+ const at=(cx,cy)=>F[Math.max(0,Math.min(gh-1,cy))*gw+Math.max(0,Math.min(gw-1,cx))];
+ for(let a=0;a<k;a++){const i=idx[a];if(base[i])continue;const fx=(((i%W)-x0)+.5)/f-.5,fy=((((i/W)|0)-y0)+.5)/f-.5,ix=Math.floor(fx),iy=Math.floor(fy),tx=fx-ix,ty=fy-iy;
+  out[a]=(at(ix,iy)*(1-tx)+at(ix+1,iy)*tx)*(1-ty)+(at(ix,iy+1)*(1-tx)+at(ix+1,iy+1)*tx)*ty}
+ return out}
+/* Prints that run off the garment edge: with opaque padding around the texture they merge with the padding and used to be left behind.
+   A pixel that is NOT garment colour is taken as part of the selected garment area when garment surrounds it on at least 3 of 4 sides
+   (looking left/right/up/down across prints, never across transparent pixels or other fabric-coloured areas). Padding itself is
+   recognised by its colour (dominant colour of the texture frame) and never taken, so notches and the outer padding stay untouched. */
+function framePad(M,op){const d=orig.data,cnt=new Map();let fr=0,tot=0;
+ const v=i=>{fr++;if(M[i]||!op[i])return;tot++;const j=i*4,k=(d[j]>>4)<<8|(d[j+1]>>4)<<4|(d[j+2]>>4);cnt.set(k,(cnt.get(k)||0)+1)};
+ for(let x=0;x<W;x++){v(x);if(H>1)v((H-1)*W+x)}for(let y=1;y<H-1;y++){v(y*W);if(W>1)v(y*W+W-1)}
+ if(tot<fr*.4)return null;let bk=-1,bn=0;for(const[k,c]of cnt)if(c>bn){bn=c;bk=k}
+ if(bn<tot*.35)return null;let r=0,g=0,b=0,m=0;
+ const f=i=>{if(M[i]||!op[i])return;const j=i*4;if(((d[j]>>4)<<8|(d[j+1]>>4)<<4|(d[j+2]>>4))!==bk)return;r+=d[j];g+=d[j+1];b+=d[j+2];m++};
+ for(let x=0;x<W;x++){f(x);f((H-1)*W+x)}for(let y=1;y<H-1;y++){f(y*W);f(y*W+W-1)}
+ return m?[r/m,g/m,b/m]:null}
+function edgeRound(M,op,ok,tol){const d=orig.data,n=W*H,hit=new Uint8Array(n);
+ const fab=new Uint8Array(n);for(let i=0;i<n;i++)if(op[i]&&!M[i]&&ok(i))fab[i]=1;
+ const sweep=(start,step,len,cnt,bit)=>{for(let a=0;a<cnt;a++){let i=start(a),st=false;for(let k=0;k<len;k++,i+=step){
+   if(!op[i]){st=false;continue}if(M[i]){st=true;continue}if(st)hit[i]|=bit;if(fab[i])st=false}}};
+ sweep(y=>y*W,1,W,H,1);sweep(y=>y*W+W-1,-1,W,H,2);sweep(x=>x,W,H,W,4);sweep(x=>(H-1)*W+x,-W,H,W,8);
+ /* 3 or 4 sides, or 2 sides that form a corner (one horizontal + one vertical): a print sitting in the corner of the garment area */
+ const enough=h=>{let c=0;for(let b=1;b<16;b<<=1)if(h&b)c++;return c>=3||(c==2&&(h&3)&&(h&12))};
+ const pad=framePad(M,op),pt=18+tol*.25;
+ const padLike=i=>{if(!pad)return false;const j=i*4;return(Math.abs(d[j]-pad[0])+Math.abs(d[j+1]-pad[1])+Math.abs(d[j+2]-pad[2]))/3<=pt};
+ const cand=new Uint8Array(n),weak=new Uint8Array(n);
+ for(let i=0;i<n;i++){if(!op[i]||M[i]||fab[i]||!enough(hit[i]))continue;if(padLike(i))weak[i]=1;else cand[i]=1}
+ /* keep only what is connected to the garment (no stray pieces), grow through the candidates */
+ const A=new Uint8Array(n),st=[];
+ const nb=(i,f)=>{const cx=i%W;if(cx>0)f(i-1);if(cx<W-1)f(i+1);if(i>=W)f(i-W);if(i<n-W)f(i+W)};
+ for(let i=0;i<n;i++)if(M[i])nb(i,j=>{if(cand[j]&&!A[j]){A[j]=1;st.push(j)}});
+ while(st.length){const i=st.pop();nb(i,j=>{if(cand[j]&&!A[j]){A[j]=1;st.push(j)}})}
+ /* outlines that happen to have the padding colour (e.g. black outline on black padding): taken only right next to an accepted print and only if still surrounded */
+ for(let r=0;r<3;r++){const add=[];for(let i=0;i<n;i++)if(weak[i]&&!A[i]){let t=false;nb(i,j=>{if(A[j])t=true});if(t)add.push(i)}for(const i of add)A[i]=1;if(!add.length)break}
+ /* garment-coloured pockets between/inside accepted prints (e.g. the open space under the bar of an H at the hem): taken when mostly bordered by garment+prints */
+ const lab=new Uint8Array(n);
+ for(let s0=0;s0<n;s0++){if(!fab[s0]||lab[s0]||A[s0])continue;const comp=[s0];lab[s0]=1;let inS=0,out=0,touchA=false;
+  for(let q=0;q<comp.length;q++){const i=comp[q],cx=i%W;
+   const f=j=>{if(fab[j]&&!A[j]){if(!lab[j]){lab[j]=1;comp.push(j)}}else if(M[j]||A[j]){inS++;if(A[j])touchA=true}else if(op[j]&&!fab[j]&&!padLike(j))inS++;else out++};
+   if(cx>0)f(i-1);else out++;if(cx<W-1)f(i+1);else out++;if(i>=W)f(i-W);else out++;if(i<n-W)f(i+W);else out++}
+  if(touchA&&inS>=1.5*out)for(const i of comp)A[i]=1}
+ return A}
+function edgePrints(M,op,ok,tol){const n=W*H,T=new Uint8Array(M);let any=new Uint8Array(n);
+ for(let r=0;r<3;r++){const A=edgeRound(T,op,ok,tol);let ch=0;for(let i=0;i<n;i++)if(A[i]&&!T[i]){T[i]=1;any[i]=1;ch++}if(!ch)break}
+ return any}
+/* Thin prints, stripes, outlines, seams or fold shadows must not cut a garment into pieces: pieces of the same garment colour that lie within R px
+   of the area (measured through opaque pixels only, never across transparent gaps) belong to it. A few passes cross several stripes in a row. */
+function bridgeThin(K,ok,R,rounds){const n=W*H,d=orig.data;
+ for(let rd=0;rd<(rounds||3);rd++){
+  const seen=new Uint8Array(n);let fr=[];
+  for(let i=0;i<n;i++){if(!K[i])continue;const cx=i%W;if((cx>0&&!K[i-1])||(cx<W-1&&!K[i+1])||(i>=W&&!K[i-W])||(i<n-W&&!K[i+W])){seen[i]=1;fr.push(i)}}
+  const hits=[];
+  for(let dp=0;dp<R&&fr.length;dp++){const nx=[];
+   for(const i of fr){const cx=i%W;let j;
+    if(cx>0&&!K[j=i-1]&&!seen[j]&&d[j*4+3]>8){seen[j]=1;nx.push(j);if(ok(j))hits.push(j)}
+    if(cx<W-1&&!K[j=i+1]&&!seen[j]&&d[j*4+3]>8){seen[j]=1;nx.push(j);if(ok(j))hits.push(j)}
+    if(i>=W&&!K[j=i-W]&&!seen[j]&&d[j*4+3]>8){seen[j]=1;nx.push(j);if(ok(j))hits.push(j)}
+    if(i<n-W&&!K[j=i+W]&&!seen[j]&&d[j*4+3]>8){seen[j]=1;nx.push(j);if(ok(j))hits.push(j)}}
+   fr=nx}
+  let ch=0;const st=[];
+  for(const h of hits){if(K[h])continue;K[h]=1;ch++;st.push(h);
+   while(st.length){const i=st.pop(),cx=i%W;let j;
+    if(cx>0&&!K[j=i-1]&&ok(j)){K[j]=1;ch++;st.push(j)}
+    if(cx<W-1&&!K[j=i+1]&&ok(j)){K[j]=1;ch++;st.push(j)}
+    if(i>=W&&!K[j=i-W]&&ok(j)){K[j]=1;ch++;st.push(j)}
+    if(i<n-W&&!K[j=i+W]&&ok(j)){K[j]=1;ch++;st.push(j)}}}
+  if(!ch)break}
+ return K}
+/* Entire-area mode: prints / stripes / outlines that are thinner than ~2*r px and sit between parts of the garment (e.g. full-width pinstripes that run
+   off the garment edge and therefore touch the texture background) belong to the garment – morphological closing, restricted to opaque pixels. */
+function closeThin(M,r){const n=W*H,d=orig.data,st=(src,val)=>{const o=new Uint8Array(n);for(let i=0;i<n;i++){const x=i%W,c=src[i],l=x>0?src[i-1]:val,rr=x<W-1?src[i+1]:val,u=i>=W?src[i-W]:val,dn=i<n-W?src[i+W]:val;o[i]=val?(c&l&rr&u&dn):(c|l|rr|u|dn)}return o};
+ let A=M;for(let k=0;k<r;k++)A=st(A,0);for(let k=0;k<r;k++)A=st(A,1);const o=new Uint8Array(M);for(let i=0;i<n;i++)if(A[i]&&d[i*4+3]>8)o[i]=1;return o}
+/* det: 'all' = recolor everything that belongs to the selected garment area (text, logos, prints inside it)
+        'keep' = keep prints/text original, only clean up specks and soften anti-aliased edges
+        undefined = legacy behaviour (old projects) */
+function buildRegion(x,y,tol,glob,det,reach,pre){
+ let base0=pre||fill(x,y,tol,glob,false,det==='all'||det==='keep');
+ if(!pre&&!glob&&(det==='all'||det==='keep')){const K=new Uint8Array(W*H);for(let a=0;a<base0.length;a++)K[base0[a]]=1;
+  bridgeThin(K,makeOk(x,y,tol,true),Math.max(4,Math.round(Math.min(W,H)*.012)),3);const o=[];for(let i=0;i<K.length;i++)if(K[i])o.push(i);base0=Int32Array.from(o)}
+ if(det!=='all'&&det!=='keep'){return{idx:base0,L0:meanL(base0)}}
+ const d=orig.data,n=W*H,sI=(y*W+x)*4,sr=d[sI],sg=d[sI+1],sb=d[sI+2];
+ const M=new Uint8Array(n),base=new Uint8Array(n);for(let a=0;a<base0.length;a++){M[base0[a]]=1;base[base0[a]]=1}
+ const op=new Uint8Array(n);for(let i=0;i<n;i++)op[i]=d[i*4+3]>8?1:0;
+ if(det==='all'){const E=edgePrints(M,op,makeOk(x,y,tol,true),tol);for(let i=0;i<n;i++)if(E[i])M[i]=1;
+  const C=closeThin(M,Math.max(2,Math.min(8,Math.round(Math.min(W,H)*.006))));for(let i=0;i<n;i++)if(C[i])M[i]=1}
+ /* label connected pieces of opaque, not-yet-selected pixels and measure them */
+ const lab=new Int32Array(n),st=new Int32Array(n),comps=[null];
+ for(let s0=0;s0<n;s0++){if(M[s0]||!op[s0]||lab[s0])continue;const id=comps.length,c={area:0,eM:0,eT:0,eB:0,r:0,g:0,b:0,dt:0};comps.push(c);let sp=0;st[sp++]=s0;lab[s0]=id;
+  while(sp){const i=st[--sp],cx=i%W,j4=i*4;c.area++;c.r+=d[j4];c.g+=d[j4+1];c.b+=d[j4+2];let j;
+   if(cx>0){j=i-1;if(M[j])c.eM++;else if(!op[j])c.eT++;else if(!lab[j]){lab[j]=id;st[sp++]=j}}else c.eB++;
+   if(cx<W-1){j=i+1;if(M[j])c.eM++;else if(!op[j])c.eT++;else if(!lab[j]){lab[j]=id;st[sp++]=j}}else c.eB++;
+   if(i>=W){j=i-W;if(M[j])c.eM++;else if(!op[j])c.eT++;else if(!lab[j]){lab[j]=id;st[sp++]=j}}else c.eB++;
+   if(i<n-W){j=i+W;if(M[j])c.eM++;else if(!op[j])c.eT++;else if(!lab[j]){lab[j]=id;st[sp++]=j}}else c.eB++}}
+ const Tr0=Math.max(4,Math.round(Math.min(W,H)*.012)),Tr=reach>0?reach:Tr0;let bulk=false;
+ if(det==='all'){const D1=chamfer(M,W,H);let mx=0;for(let i=0;i<n;i++)if(M[i]&&D1[i]>mx)mx=D1[i];bulk=mx/3>=1.5*Tr0;
+  if(bulk){const cm=new Uint8Array(n);for(let i=0;i<n;i++)cm[i]=lab[i]?1:0;const D2=chamfer(cm,W,H);for(let i=0;i<n;i++){const l=lab[i];if(l&&D2[i]>comps[l].dt)comps[l].dt=D2[i]}}}
+ const fillIt=new Uint8Array(comps.length),sp2=pre?tol*1.2+10:2*tol+30,SP=6;
+ for(let id=1;id<comps.length;id++){const c=comps[id],enclosed=!c.eT&&!c.eB;
+  const mean=(Math.abs(c.r/c.area-sr)+Math.abs(c.g/c.area-sg)+Math.abs(c.b/c.area-sb))/3;
+  if(enclosed&&c.area<=SP&&mean<=sp2){fillIt[id]=1;continue}               /* stray specks of almost the same color */
+  if(det==='all'&&bulk){const share=c.eM/Math.max(1,c.eM+c.eT+c.eB);
+   if(enclosed||share>=.8||(c.dt/3<Tr&&share>=.6))fillIt[id]=1}}                       /* prints enclosed by the garment, or prints running off its edge (mostly bordered by the garment) */
+ const M2=new Uint8Array(M);for(let i=0;i<n;i++)if(lab[i]&&fillIt[lab[i]])M2[i]=1;
+ /* soft edge: anti-aliased pixels between the garment color and a preserved detail get partial recolor, so no halo of old color is left around letters */
+ const fr=[],fw=[];
+ for(let i=0;i<n;i++){if(M2[i]||!op[i])continue;const cx=i%W;
+  if(!((cx>0&&M2[i-1])||(cx<W-1&&M2[i+1])||(i>=W&&M2[i-W])||(i<n-W&&M2[i+W])))continue;
+  const j=i*4;let qd=-1,qr=0,qg=0,qb=0;
+  for(const q of[cx>0?i-1:-1,cx<W-1?i+1:-1,i>=W?i-W:-1,i<n-W?i+W:-1]){if(q<0||M2[q]||!op[q])continue;const k=q*4,dd=Math.abs(d[k]-sr)+Math.abs(d[k+1]-sg)+Math.abs(d[k+2]-sb);if(dd>qd){qd=dd;qr=d[k];qg=d[k+1];qb=d[k+2]}}
+  if(qd<0)continue;const vx=sr-qr,vy=sg-qg,vz=sb-qb,vv=vx*vx+vy*vy+vz*vz;if(vv<900)continue;
+  const px=d[j]-qr,py=d[j+1]-qg,pz=d[j+2]-qb;let a=(px*vx+py*vy+pz*vz)/vv;if(a<.15)continue;if(a>1)a=1;
+  const ex=px-a*vx,ey=py-a*vy,ez=pz-a*vz;if(ex*ex+ey*ey+ez*ez>26*26)continue;fr.push(i);fw.push(a)}
+ let cnt=0;for(let i=0;i<n;i++)if(M2[i])cnt++;
+ const idx=new Int32Array(cnt+fr.length),wt=fr.length?new Float32Array(cnt+fr.length).fill(1):undefined;let p=0;
+ for(let i=0;i<n;i++)if(M2[i])idx[p++]=i;for(let a=0;a<fr.length;a++){idx[p]=fr[a];wt[p]=fw[a];p++}
+ const L0=meanL(base0.length?base0:idx);
+ return{idx,wt,L0,sm:shadeField(idx,base,L0)}}
+function apply(d,p,od,w){const{idx,c,s,sh,L0,m,q,c2,sm,wt}=p;if(m=='r')return p.mode?applyRe2(d,p,od,w):applyRe(d,p,od,w);let dx,dy,l2;if(m){dx=q[2]-q[0];dy=q[3]-q[1];l2=dx*dx+dy*dy||1}
+ for(let k=0;k<idx.length;k++){const n=idx[k],i=n*4;let cr=c[0],cg=c[1],cb=c[2];
+  if(m){const x=n%w,y=(n/w)|0;let t;if(m=='g'){t=((x-q[0])*dx+(y-q[1])*dy)/l2;t=t<0?0:t>1?1:t}else t=(dx*(y-q[1])-dy*(x-q[0]))>0?0:1;cr+=(c2[0]-cr)*t;cg+=(c2[1]-cg)*t;cb+=(c2[2]-cb)*t}
+  let r,g,b;if(sh){const l=sm?0:L(od,i);if(L0>=20){const f=sm?sm[k]:Math.min(l/L0,2.5);r=cr*f;g=cg*f;b=cb*f}else{const o=sm?sm[k]:l-L0;r=cr+o;g=cg+o;b=cb+o}}else{r=cr;g=cg;b=cb}
+  const s2=wt?s*wt[k]:s;d[i]+=(r-d[i])*s2;d[i+1]+=(g-d[i+1])*s2;d[i+2]+=(b-d[i+2])*s2}}
+function final(showOrig){return finalOf(orig,showOrig?[]:ops().concat(pv))}
+function edge(p){const m=new Uint8Array(W*H);for(const i of p.idx)m[i]=1;const e=[];
+ for(const i of p.idx){const x=i%W;if(x==0||x==W-1||i<W||i>=W*H-W||!m[i-1]||!m[i+1]||!m[i-W]||!m[i+W])e.push(i)}return e}
+function render(){if(!orig)return;
+ ctx.putImageData(final($('#cmp').checked||hold),0,0);if($('#split').checked&&!($('#cmp').checked||hold))ctx.putImageData(orig,0,0,0,0,Math.round(W*$('#splitX').value/100),H);octx.clearRect(0,0,W,H);
+ if(active&&ops().length&&!hold&&!pv.length){const p=ops()[ops().length-1];p.edge=p.edge||edge(p);const o=octx.createImageData(W,H),d=o.data;
+  for(const i of p.edge){const j=i*4,t=((i%W)+(i/W|0))&6;const v=t<3?255:0;d[j]=v;d[j+1]=v?240:210;d[j+2]=v?255:255;d[j+3]=255}octx.putImageData(o,0,0)}
+ drawProt();strokes();const h=$('#hist');morphInto(h,ops().map((p,k)=>`<div class="h"><i style="background:${p.c2?`linear-gradient(90deg,rgb(${p.c}),rgb(${p.c2}))`:`rgb(${p.c})`}"></i><span>${p.m=='p'?(p.add?'🛡 Protected':'Protection removed'):p.m=='g'?'Gradient':p.m=='s'?'Split':p.seed?'Area':p.m=='r'?'Recolor':'Custom'} ${k+1} · ${p.idx?p.idx.length.toLocaleString()+' px':'whole texture'}</span><button data-k="${k}" title="Restore this area to its original color">↺</button></div>`).join('')||'<span style="color:var(--m)">No changes yet</span>');
+ $('#bUndo').disabled=hp==0;$('#bRedo').disabled=hp>=hist.length-1}
+h:{}
+$('#hist').onclick=e=>{const k=e.target.dataset.k;if(k==null)return;commit(ops().filter((_,i)=>i!=k));active=false;render()};
+function upd(f){if(!active||!ops().length)return;const a=ops().slice(),p={...a[a.length-1]};f(p);a[a.length-1]=p;hist[hp]=a;render()}
+function setColor(h){slots[si]=h;renderSw();$('#col').value=h;$('#hex').value=h;const c=rgb();$('#R').value=c[0];$('#G').value=c[1];$('#B').value=c[2];upd(p=>{if(p.slot==null||p.slot==si)p.c=c})}
+$('#col').oninput=e=>setColor(e.target.value);
+$('#hex').onchange=e=>{let v=e.target.value.trim();if(/^[0-9a-f]{6}$/i.test(v))v='#'+v;if(/^#[0-9a-f]{6}$/i.test(v))setColor(v.toLowerCase());else{toast('Invalid HEX color');e.target.value=$('#col').value}};
+['R','G','B'].forEach(k=>$('#'+k).onchange=()=>{const h='#'+['R','G','B'].map(q=>Math.max(0,Math.min(255,+$('#'+q).value||0)).toString(16).padStart(2,'0')).join('');setColor(h)});
+const regen=p=>{if(!p.seed)return;const R=buildRegion(p.seed[0],p.seed[1],p.tol,p.glob,p.det,p.reach);p.idx=R.idx;p.L0=R.L0;p.sm=R.sm;p.wt=R.wt;p.edge=null};
+$('#tol').oninput=e=>{$('#tolV').textContent=e.target.value;upd(p=>{p.tol=+e.target.value;regen(p)})};
+$('#glob').onchange=e=>upd(p=>{p.glob=e.target.checked;regen(p)});
+const detUI=()=>{$('#reachW').style.display=$('#det').value=='all'?'':'none'};detUI();
+$('#det').onchange=e=>{detUI();upd(p=>{p.det=e.target.value;regen(p)})};
+$('#reach').oninput=e=>{$('#reachV').textContent=+e.target.value?e.target.value+' px':'Auto';upd(p=>{p.reach=+e.target.value;regen(p)})};
+$('#str').oninput=e=>{$('#strV').textContent=e.target.value+'%';upd(p=>p.s=e.target.value/100)};
+$('#shade').onchange=e=>upd(p=>p.sh=e.target.checked);
+$('#cmp').onchange=render;
+const bc=$('#bCmp');bc.onpointerdown=()=>{hold=true;render()};['pointerup','pointerleave'].forEach(v=>bc.addEventListener(v,()=>{if(hold){hold=false;render()}}));
+function pick(x,y,sf){if(!orig)return;x|=0;y|=0;if(x<0||y<0||x>=W||y>=H)return;
+ if(eyedrop==2){const j=(y*W+x)*4,d=orig.data;eyedrop=null;main.style.cursor='crosshair';$('#rcSk').value=$('#rcSkx').value=hexOf(d[j],d[j+1],d[j+2]);rcPrev();return}
+  if(eyedrop){const j=(y*W+x)*4,d=orig.data;eyedrop=null;main.style.cursor='crosshair';setSrc(hexOf(d[j],d[j+1],d[j+2]));rcSeed={k:rcKey(),x,y};rcPrev();return}
+ const pt=$('#pTool').value;if(pt=='pa'||pt=='ua'){const tl=+$('#tol').value,ix=fill(x,y,tl,sf,true);if(ix.length){commit(ops().concat({m:'p',add:pt=='pa',idx:ix,c:[230,60,80],s:1}));active=false;render()}return}
+ const tol=+$('#tol').value,glob=$('#glob').checked,det=$('#det').value,reach=+$('#reach').value,R=buildRegion(x,y,tol,glob,det,reach);if(!R.idx.length)return;
+ commit(ops().concat({idx:R.idx,seed:[x,y],tol,glob,det,reach,sm:R.sm,wt:R.wt,c:slotRGB(sf?nx():si),slot:sf?nx():si,s:$('#str').value/100,sh:$('#shade').checked,L0:R.L0}));active=true;render()}
+function undo(){if(hp>0){hp--;active=false;render()}}function redo(){if(hp<hist.length-1){hp++;active=false;render()}}
+$('#bUndo').onclick=undo;$('#bRedo').onclick=redo;$('#bReset').onclick=()=>{if(ops().length){commit([]);active=false;render()}};
+/* ---------- view ---------- */
+const stage=$('#stage'),main=$('#main');
+function xf(){stage.style.transform=`translate(${px}px,${py}px) scale(${z})`;cv.style.imageRendering=ov.style.imageRendering=z>=2?'pixelated':'auto';$('#sZ').textContent=Math.round(z*100)+'%'}
+let vs=null,vraf=0,vlast=0;
+function fit(){vs=null;const r=main.getBoundingClientRect();z=Math.min((r.width-40)/W,(r.height-40)/H,4);px=(r.width-W*z)/2;py=(r.height-H*z)/2;xf()}
+function viewStep(now){vraf=0;if(!vs)return;const dt=Math.min(.05,Math.max(.001,vlast?(now-vlast)/1000:.016));vlast=now;const k=1-Math.exp(-dt*13),dz=Math.log(vs.zt/z);z=z*Math.exp(dz*k);
+ if(vs.fit){px+=(vs.tx-px)*k;py+=(vs.ty-py)*k}else{px=vs.mx-vs.ix*z;py=vs.my-vs.iy*z}
+ if(Math.abs(dz)<.002&&(!vs.fit||(Math.abs(vs.tx-px)<.4&&Math.abs(vs.ty-py)<.4))){z=vs.zt;if(vs.fit){px=vs.tx;py=vs.ty}else{px=vs.mx-vs.ix*z;py=vs.my-vs.iy*z}vs=null;vlast=0}
+ xf();if(vs)vraf=requestAnimationFrame(viewStep)}
+function zoomTo(nz,mx,my){nz=Math.max(.03,Math.min(40,nz));if(MOTION.RM.matches){px=mx-(mx-px)*nz/z;py=my-(my-py)*nz/z;z=nz;xf();return}vs={zt:nz,mx,my,ix:(mx-px)/z,iy:(my-py)/z};if(!vraf)vraf=requestAnimationFrame(viewStep)}
+function zoomAt(f,mx,my){zoomTo((vs?vs.zt:z)*f,mx,my)}
+function fitAnim(){const r=main.getBoundingClientRect(),tz=Math.min((r.width-40)/W,(r.height-40)/H,4);if(MOTION.RM.matches)return fit();vs={fit:true,zt:tz,tx:(r.width-W*tz)/2,ty:(r.height-H*tz)/2};if(!vraf)vraf=requestAnimationFrame(viewStep)}
+const mc=()=>{const r=main.getBoundingClientRect();return[r.width/2,r.height/2]};
+$('#zi').onclick=()=>zoomAt(1.4,...mc());$('#zo').onclick=()=>zoomAt(1/1.4,...mc());$('#zf').onclick=()=>orig&&fitAnim();$('#z1').onclick=()=>{if(orig)zoomTo(1,...mc())};
+main.addEventListener('wheel',e=>{e.preventDefault();const r=main.getBoundingClientRect();zoomAt(e.deltaY<0?1.15:1/1.15,e.clientX-r.left,e.clientY-r.top)},{passive:false});
+main.oncontextmenu=e=>e.preventDefault();main.addEventListener('pointerdown',()=>{vs=null},true);$('#zoom').addEventListener('pointerdown',e=>e.stopPropagation());
+let dn=null;
+main.onpointerdown=e=>{main.setPointerCapture(e.pointerId);dn={x:e.clientX,y:e.clientY,lx:e.clientX,ly:e.clientY,b:e.button,pan:e.button!=0}};
+main.onpointermove=e=>{if(orig){const r=cv.getBoundingClientRect(),x=Math.floor((e.clientX-r.left)/z),y=Math.floor((e.clientY-r.top)/z);
+  if(x>=0&&y>=0&&x<W&&y<H){const d=ctx.getImageData(x,y,1,1).data;$('#sPos').textContent=`x ${x}  y ${y}  rgba(${d[0]},${d[1]},${d[2]},${d[3]})`}else $('#sPos').textContent=''}
+ if(!dn)return;if(!dn.pan&&Math.hypot(e.clientX-dn.x,e.clientY-dn.y)>4)dn.pan=true;
+ if(dn.pan){px+=e.clientX-dn.lx;py+=e.clientY-dn.ly;xf()}dn.lx=e.clientX;dn.ly=e.clientY};
+main.onpointerup=e=>{if(dn&&!dn.pan&&dn.b==0){const r=cv.getBoundingClientRect();pick((e.clientX-r.left)/z,(e.clientY-r.top)/z,e.shiftKey)}dn=null};
+/* ---------- decoders ---------- */
+const d565=v=>{const r=(v>>11)&31,g=(v>>5)&63,b=v&31;return[(r<<3)|(r>>2),(g<<2)|(g>>4),(b<<3)|(b>>2),255]};
+function decodeDDS(ab){const dv=new DataView(ab);if(ab.byteLength<128||dv.getUint32(0,true)!=0x20534444)throw Error('Not a valid DDS file');
+ const h=dv.getUint32(12,true),w=dv.getUint32(16,true),pf=dv.getUint32(80,true),cc=dv.getUint32(84,true);let off=128,k;
+ if(!w||!h||w>16384||h>16384)throw Error('Invalid DDS dimensions');
+ if(cc==0x30315844){const f=dv.getUint32(128,true);off=148;k={71:'1',72:'1',74:'3',75:'3',77:'5',78:'5',28:'rgba',29:'rgba',87:'bgra',88:'bgra',91:'bgra',92:'bgra'}[f];if(!k)throw Error('Unsupported DDS format (DXGI '+f+', e.g. BC7). Re-save the texture as DXT1/DXT5 or PNG.')}
+ else if(cc==0x31545844)k='1';else if(cc==0x33545844)k='3';else if(cc==0x35545844)k='5';
+ else if(pf&0x40)k='mask';else throw Error('Unsupported DDS pixel format');
+ const img=new ImageData(w,h),o=img.data;
+ if(k=='1'||k=='3'||k=='5'){const bs=k=='1'?8:16,bw=(w+3)>>2,bh=(h+3)>>2;if(off+bw*bh*bs>ab.byteLength)throw Error('DDS file is truncated');
+  for(let by=0;by<bh;by++)for(let bx=0;bx<bw;bx++){const p=off+(by*bw+bx)*bs;let a=null;
+   if(k=='3'){a=[];for(let i=0;i<16;i++)a[i]=((dv.getUint8(p+(i>>1))>>((i&1)*4))&15)*17}
+   if(k=='5'){const a0=dv.getUint8(p),a1=dv.getUint8(p+1),pal=[a0,a1];
+    if(a0>a1)for(let i=1;i<7;i++)pal.push(((7-i)*a0+i*a1)/7|0);else{for(let i=1;i<5;i++)pal.push(((5-i)*a0+i*a1)/5|0);pal.push(0,255)}
+    const lo=dv.getUint8(p+2)|dv.getUint8(p+3)<<8|dv.getUint8(p+4)<<16,hi=dv.getUint8(p+5)|dv.getUint8(p+6)<<8|dv.getUint8(p+7)<<16;a=[];
+    for(let i=0;i<16;i++)a[i]=pal[((i<8?lo:hi)>>(3*(i&7)))&7]}
+   const c=p+(k=='1'?0:8),c0=dv.getUint16(c,true),c1=dv.getUint16(c+2,true),A=d565(c0),B=d565(c1),cols=[A,B];
+   if(c0>c1||k!='1'){cols.push(A.map((v,i)=>(2*v+B[i])/3|0),A.map((v,i)=>(v+2*B[i])/3|0))}else cols.push(A.map((v,i)=>(v+B[i])/2|0),[0,0,0,0]);
+   const bits=dv.getUint32(c+4,true);
+   for(let i=0;i<16;i++){const x=bx*4+(i&3),y=by*4+(i>>2);if(x>=w||y>=h)continue;const col=cols[(bits>>>(2*i))&3],j=(y*w+x)*4;o[j]=col[0];o[j+1]=col[1];o[j+2]=col[2];o[j+3]=a?a[i]:col[3]}}
+  return img}
+ if(k=='mask'){const bits=dv.getUint32(88,true),by=bits>>3,m=[92,96,100,104].map(q=>dv.getUint32(q,true));if(by!=3&&by!=4)throw Error('Unsupported DDS bit depth ('+bits+')');
+  if(off+w*h*by>ab.byteLength)throw Error('DDS file is truncated');
+  const ch=(v,mk)=>{if(!mk)return 255;const s=31-Math.clz32(mk&-mk);return((v&mk)>>>s)*255/(mk>>>s)|0};
+  for(let i=0;i<w*h;i++){const q=off+i*by,v=by==4?dv.getUint32(q,true):dv.getUint8(q)|dv.getUint8(q+1)<<8|dv.getUint8(q+2)<<16;o[i*4]=ch(v,m[0]);o[i*4+1]=ch(v,m[1]);o[i*4+2]=ch(v,m[2]);o[i*4+3]=ch(v,m[3])}return img}
+ if(off+w*h*4>ab.byteLength)throw Error('DDS file is truncated');const u=new Uint8Array(ab,off,w*h*4);
+ for(let i=0;i<w*h*4;i+=4){if(k=='bgra'){o[i]=u[i+2];o[i+1]=u[i+1];o[i+2]=u[i];o[i+3]=u[i+3]}else{o[i]=u[i];o[i+1]=u[i+1];o[i+2]=u[i+2];o[i+3]=u[i+3]}}
+ return img}
+function decodeTGA(ab){const u=new Uint8Array(ab),t=u[2],w=u[12]|u[13]<<8,h=u[14]|u[15]<<8,bpp=u[16],de=u[17];
+ if(![2,3,10,11].includes(t)||![8,24,32].includes(bpp)||u[1])throw Error('Unsupported TGA type (use 8/24/32-bit, uncompressed or RLE)');
+ const B=bpp>>3,img=new ImageData(w,h),o=img.data,n=w*h;let p=18+u[0],i=0,px=[0,0,0,255];
+ const rd=()=>{if(p+B>u.length)throw Error('TGA file is truncated');if(B==1)px=[u[p],u[p],u[p],255];else px=[u[p+2],u[p+1],u[p],B==4?u[p+3]:255];p+=B};
+ const wr=()=>{const y=(i/w)|0,r=de&32?y:h-1-y,j=(r*w+i%w)*4;o[j]=px[0];o[j+1]=px[1];o[j+2]=px[2];o[j+3]=px[3];i++};
+ while(i<n){if(t>8){const hd=u[p++],c=(hd&127)+1;if(hd&128){rd();for(let k=0;k<c&&i<n;k++)wr()}else for(let k=0;k<c&&i<n;k++){rd();wr()}}else{rd();wr()}}
+ return img}
+const toData=b=>{const c=document.createElement('canvas');c.width=b.width;c.height=b.height;const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(b,0,0);return x.getImageData(0,0,c.width,c.height)};
+/* ---------- encoders ---------- */
+const e565=c=>(Math.round(c[0]*31/255)<<11)|(Math.round(c[1]*63/255)<<5)|Math.round(c[2]*31/255);
+function down(m){const w=Math.max(1,m.width>>1),h=Math.max(1,m.height>>1),o=new ImageData(w,h);
+ for(let y=0;y<h;y++)for(let x=0;x<w;x++){const x1=Math.min(m.width-1,x*2+1),y1=Math.min(m.height-1,y*2+1);
+  for(let c=0;c<4;c++)o.data[(y*w+x)*4+c]=(m.data[(y*2*m.width+x*2)*4+c]+m.data[(y*2*m.width+x1)*4+c]+m.data[(y1*m.width+x*2)*4+c]+m.data[(y1*m.width+x1)*4+c]+2)>>2}return o}
+function dxt(m,ty){const five=ty=='dxt5',w=m.width,h=m.height,d=m.data,bw=Math.max(1,(w+3)>>2),bh=Math.max(1,(h+3)>>2),bs=ty=='dxt1'?8:16,out=new Uint8Array(bw*bh*bs);let o=0;
+ for(let by=0;by<bh;by++)for(let bx=0;bx<bw;bx++){const P=[],mn=[255,255,255],mx=[0,0,0];let mna=255,mxa=0,tr=false;
+  for(let k=0;k<16;k++){const x=Math.min(w-1,bx*4+(k&3)),y=Math.min(h-1,by*4+(k>>2)),i=(y*w+x)*4,p=[d[i],d[i+1],d[i+2],d[i+3]];P.push(p);
+   for(let c=0;c<3;c++){mn[c]=Math.min(mn[c],p[c]);mx[c]=Math.max(mx[c],p[c])}mna=Math.min(mna,p[3]);mxa=Math.max(mxa,p[3]);if(p[3]<128)tr=true}
+  if(five){const a0=mxa,a1=mna,pal=[a0,a1];if(a0>a1)for(let i=1;i<7;i++)pal.push(((7-i)*a0+i*a1)/7|0);
+   const ix=P.map(p=>{let b=0,bd=1e9;for(let i=0;i<pal.length;i++){const e=Math.abs(pal[i]-p[3]);if(e<bd){bd=e;b=i}}return b});
+   out[o]=a0;out[o+1]=a1;for(let hh=0;hh<2;hh++){let v=0;for(let j=0;j<8;j++)v|=ix[hh*8+j]<<(3*j);out[o+2+hh*3]=v&255;out[o+3+hh*3]=(v>>8)&255;out[o+4+hh*3]=(v>>16)&255}o+=8}
+  if(ty=='dxt3'){for(let i=0;i<8;i++)out[o+i]=(P[2*i][3]>>4)|((P[2*i+1][3]>>4)<<4);o+=8}
+  const useTr=ty=='dxt1'&&tr;let c0=e565(mx),c1=e565(mn);
+  if(!useTr&&c0<c1)[c0,c1]=[c1,c0];if(useTr&&c0>c1)[c0,c1]=[c1,c0];
+  const A=d565(c0),Bc=d565(c1),pal=[A,Bc];
+  if(!useTr)pal.push(A.map((v,i)=>(2*v+Bc[i])/3|0),A.map((v,i)=>(v+2*Bc[i])/3|0));else pal.push(A.map((v,i)=>(v+Bc[i])/2|0));
+  let bits=0;for(let k=0;k<16;k++){const p=P[k];let b=0;
+   if(useTr&&p[3]<128)b=3;else{let bd=1e9;for(let i=0;i<pal.length;i++){const q=pal[i],e=(q[0]-p[0])**2+(q[1]-p[1])**2+(q[2]-p[2])**2;if(e<bd){bd=e;b=i}}}
+   bits|=b<<(2*k)}
+  out[o]=c0&255;out[o+1]=c0>>8;out[o+2]=c1&255;out[o+3]=c1>>8;out[o+4]=bits&255;out[o+5]=(bits>>8)&255;out[o+6]=(bits>>16)&255;out[o+7]=(bits>>>24)&255;o+=8}
+ return out}
+function bgra(m){const o=new Uint8Array(m.data.length),d=m.data;for(let i=0;i<d.length;i+=4){o[i]=d[i+2];o[i+1]=d[i+1];o[i+2]=d[i];o[i+3]=d[i+3]}return o}
+function encodeDDS(img,f,mips){const lv=[img];if(mips)while(lv[lv.length-1].width>1||lv[lv.length-1].height>1)lv.push(down(lv[lv.length-1]));
+ const parts=lv.map(m=>f=='rgba'?bgra(m):dxt(m,f)),tot=parts.reduce((a,b)=>a+b.length,0),buf=new Uint8Array(128+tot),dv=new DataView(buf.buffer),u=(o,v)=>dv.setUint32(o,v,true);
+ u(0,0x20534444);u(4,124);u(8,0x1007|(f=='rgba'?8:0x80000)|(mips?0x20000:0));u(12,img.height);u(16,img.width);u(20,f=='rgba'?img.width*4:parts[0].length);u(28,lv.length);u(76,32);
+ if(f=='rgba'){u(80,0x41);u(88,32);u(92,0xFF0000);u(96,0xFF00);u(100,0xFF);u(104,0xFF000000)}else{u(80,4);u(84,f=='dxt5'?0x35545844:0x31545844)}
+ u(108,0x1000|(mips?0x400008:0));let o=128;for(const p of parts){buf.set(p,o);o+=p.length}return buf}
+/* ---------- files ---------- */
+async function save(blob,fn,desc,ext){try{if(window.showSaveFilePicker){const h=await showSaveFilePicker({suggestedName:fn,types:[{description:desc,accept:{[blob.type||'application/octet-stream']:['.'+ext]}}]});const w=await h.createWritable();await w.write(blob);await w.close();toast('Saved '+fn,1);return}}catch(e){if(e.name=='AbortError')return;toast('Save failed: '+e.message);return}
+ const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=fn;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000);toast('Saved '+fn,1)}
+function setImage(img,name){stash();cur=null;W=img.width;H=img.height;orig=img;cv.width=ov.width=W;cv.height=ov.height=H;hist=[[]];hp=0;active=false;fname=name.replace(/\.[^.]+$/,'');
+ leaveHome();$('#sInfo').textContent=`${name} · ${W}×${H}`;fit();render();texIn()}
+const pngBlob=img=>{const c=document.createElement('canvas');c.width=img.width;c.height=img.height;c.getContext('2d').putImageData(img,0,0);return new Promise(r=>c.toBlob(r,'image/png'))};
+async function loadFile(f){const ext=f.name.split('.').pop().toLowerCase();
+ try{if(ext=='dds')return setImage(decodeDDS(await f.arrayBuffer()),f.name);
+  if(ext=='tga')return setImage(decodeTGA(await f.arrayBuffer()),f.name);
+  if(['png','jpg','jpeg','bmp'].includes(ext))return setImage(toData(await createImageBitmap(f,{premultiplyAlpha:'none'})),f.name);
+  if(['ytd','ydd','ydr'].includes(ext))return importPed([f]);
+  if(ext=='fts'){const j=JSON.parse(await f.text()),im=new Image();await new Promise((r,e)=>{im.onload=r;im.onerror=()=>e(Error('Corrupt project'));im.src=j.img});
+   setImage(toData(im),j.name);if(j.slots){slots.splice(0,9,...j.slots);si=0;syncCol()}const a=j.ops.map(q=>{const p={...q};if(p.r){p.idx=fromRuns(p.r);delete p.r}else if(p.m!='p')regen(p);return p});hist=[a];hp=0;render();return}
+  throw Error('Unsupported file type: .'+ext)}catch(e){toast(e.message||String(e))}}
+$('#bOpen').onclick=()=>$('#fi').click();$('#bOpenP').onclick=$('#fp').onclick=null;$('#bOpenP').onclick=()=>$('#fp').click();
+$('#fi').onchange=e=>{route(e.target.files);e.target.value=''};$('#fp').onchange=e=>{if(e.target.files[0])loadFile(e.target.files[0]);e.target.value=''};
+addEventListener('dragover',e=>e.preventDefault());addEventListener('drop',async e=>{e.preventDefault();route(await filesFromDrop(e.dataTransfer))});
+$('#bExport').onclick=()=>{if(!orig)return toast('Open a texture first');$('#fname').value=fname+'_edit';$('#fmt').value=cur?'ytd':'png';$('#dlg').showModal()};
+$('#dCancel').onclick=()=>$('#dlg').close();
+$('#dOk').onclick=async()=>{const f=$('#fmt').value,n=($('#fname').value||fname).replace(/\.(png|dds)$/i,'');$('#dlg').close();
+ try{if(f=='ytdall'){if(cur)stash();let c=0;for(const y of peds.ytd){if(!y.tex.some(t=>t.edit&&t.k&&t.edit.hist[t.edit.hp].length))continue;await save(new Blob([await exportYTD(y)],{type:'application/octet-stream'}),y.name,'YTD resource','ytd');c++}if(!c)throw Error('No edited textures in any imported YTD yet');return}if(f=='ytd'){if(!cur)throw Error('Open a texture from a YTD first');stash();await save(new Blob([await exportYTD(cur.y)],{type:'application/octet-stream'}),cur.y.name,'YTD resource','ytd');return}const img=finalOf(orig,ops());if(f=='png')await save(await pngBlob(img),n+'.png','PNG image','png');else await save(new Blob([encodeDDS(img,f,$('#mips').checked)],{type:'application/octet-stream'}),n+'.dds','DDS texture','dds')}catch(e){toast('Export failed: '+e.message)}};
+$('#bSaveP').onclick=async()=>{if(!orig)return toast('Open a texture first');const b=await pngBlob(orig),r=new FileReader();
+ r.onload=()=>save(new Blob([JSON.stringify({v:1,name:fname,img:r.result,slots,ops:ops().map(p=>p.m=='p'?{m:'p',add:p.add,all:p.all,r:p.idx?toRuns(Int32Array.from(p.idx).sort()):undefined,c:p.c}:p.seed?{seed:p.seed,tol:p.tol,glob:p.glob,det:p.det,reach:p.reach,c:p.c,s:p.s,sh:p.sh,slot:p.slot}:p.m=='r'?{m:'r',S:p.S,T:p.T,c:p.c,tol:p.tol,sh:p.sh,mode:p.mode,skin:p.skin,s:p.s,rseed:p.rseed}:{r:toRuns(Int32Array.from(p.idx).sort()),c:p.c,c2:p.c2,m:p.m,q:p.q,s:p.s,sh:p.sh,L0:p.L0,slot:p.slot})})],{type:'application/json'}),fname+'.fts','FTS project','fts');r.readAsDataURL(b)};
+$('#bBackup').onclick=async()=>{if(orig)save(await pngBlob(orig),fname+'_original.png','PNG image','png')};
+addEventListener('keydown',e=>{if(e.target.tagName=='INPUT'&&e.target.type!='range'&&e.target.type!='checkbox')return;const c=e.ctrlKey||e.metaKey,k=e.key.toLowerCase();
+ if(c&&k=='o'){e.preventDefault();$('#fi').click()}else if(c&&k=='z'&&!e.shiftKey){e.preventDefault();undo()}else if(c&&(k=='y'||(k=='z'&&e.shiftKey))){e.preventDefault();redo()}else if(c&&k=='s'){e.preventDefault();$('#bExport').click()}});
+/* ---------- GTA V resources (YTD) ---------- */
+const flagSize=f=>{const u=((f>>27)&1)+(((f>>26)&1)<<1)+(((f>>25)&1)<<2)+(((f>>24)&1)<<3)+(((f>>17)&127)<<4)+(((f>>11)&63)<<5)+(((f>>7)&15)<<6)+(((f>>5)&3)<<7)+(((f>>4)&1)<<8);return(0x200<<(f&15))*u};
+const FM={0x31545844:['DXT1','dxt1'],0x33545844:['DXT3','dxt3'],0x35545844:['DXT5','dxt5'],21:['A8R8G8B8','argb'],32:['A8B8G8R8','abgr'],0x31495441:['ATI1'],0x32495441:['ATI2'],0x20374342:['BC7'],50:['L8'],28:['A8'],25:['A1R5G5B5']};
+const lvLen=(w,h,k)=>k=='argb'||k=='abgr'?w*h*4:Math.max(1,(w+3)>>2)*Math.max(1,(h+3)>>2)*(k=='dxt1'?8:16);
+const chainLen=(w,h,n,k)=>{let s=0;for(let i=0;i<n;i++)s+=lvLen(Math.max(1,w>>i),Math.max(1,h>>i),k);return s};
+const pipe=async(u,S,f)=>new Uint8Array(await new Response(new Blob([u]).stream().pipeThrough(new S(f))).arrayBuffer());
+const inflate=u=>pipe(u,DecompressionStream,'deflate-raw'),deflate=u=>pipe(u,CompressionStream,'deflate-raw');
+async function parseYTD(ab){const dv=new DataView(ab);if(ab.byteLength<20||dv.getUint32(0,true)!=0x37435352)throw Error('Not a GTA V resource (RSC7). The file may be encrypted or damaged.');
+ let data;try{data=await inflate(new Uint8Array(ab,16))}catch(e){throw Error('Could not decompress the file (encrypted or newer format?)')}
+ const ss=flagSize(dv.getUint32(8,true));if(ss<0x40||ss>data.length)throw Error('Unexpected resource layout');
+ const v=new DataView(data.buffer,data.byteOffset,data.length),ptr=o=>{const l=v.getUint32(o,true),o2=l&0x0FFFFFFF;return v.getUint32(o+4,true)==0&&(l>>>28)==5&&o2<ss?o2:-1};
+ const arr=ptr(0x30),cnt=v.getUint16(0x38,true);if(arr<0||!cnt||cnt>2000)throw Error('No texture dictionary found – is this really a YTD?');
+ const tex=[];
+ for(let i=0;i<cnt;i++){const tp=ptr(arr+8*i);if(tp<0||tp+0x78>ss)continue;
+  const w=v.getUint16(tp+0x50,true),h=v.getUint16(tp+0x52,true),fm=v.getUint32(tp+0x58,true),lv=v.getUint8(tp+0x5D)||1,dl=v.getUint32(tp+0x70,true);
+  if(!w||!h||w>16384||h>16384||(dl>>>28)!=6)continue;
+  let name='texture_'+i;for(const no of[0x28,0x20]){const np=ptr(tp+no);if(np>0){let s='',j=np;while(j<ss&&data[j]&&s.length<80)s+=String.fromCharCode(data[j++]);if(/^[\x20-\x7e]{1,80}$/.test(s)&&j<ss&&!data[j]){name=s;break}}}
+  const f=FM[fm]||['0x'+fm.toString(16)],t={i,name,w,h,fmt:f[0],k:f[1],levels:lv,off:ss+(dl&0x0FFFFFFF)};
+  if(t.k){t.len=chainLen(w,h,lv,t.k);if(t.off+t.len>data.length)t.k=null}
+  tex.push(t)}
+ if(!tex.length)throw Error('No textures found in this file');
+ return{head:new Uint8Array(ab,0,16).slice(),data,ss,tex}}
+function mkDDS(w,h,k,b){const o=new Uint8Array(128+b.length),v=new DataView(o.buffer),u=(p,x)=>v.setUint32(p,x,true);u(0,0x20534444);u(4,124);u(12,h);u(16,w);u(76,32);
+ if(k=='argb'||k=='abgr'){u(80,0x41);u(88,32);u(92,k=='argb'?0xFF0000:0xFF);u(96,0xFF00);u(100,k=='argb'?0xFF:0xFF0000);u(104,0xFF000000)}else{u(80,4);u(84,{dxt1:0x31545844,dxt3:0x33545844,dxt5:0x35545844}[k])}
+ o.set(b,128);return o.buffer}
+function decodeTex(y,t){return decodeDDS(mkDDS(t.w,t.h,t.k,y.data.subarray(t.off,t.off+lvLen(t.w,t.h,t.k))))}
+const encLevel=(m,k)=>k=='argb'?bgra(m):k=='abgr'?new Uint8Array(m.data):dxt(m,k);
+function protMask(os,n){let pm=null;for(const p of os)if(p.m=='p'){pm=pm||new Uint8Array(n);const v=p.add?1:0;if(p.all)pm.fill(v);else for(const i of p.idx)pm[i]=v}return pm}
+function finalOf(img,os){const o=new ImageData(new Uint8ClampedArray(img.data),img.width,img.height);
+ for(const p of os)if(p.m!='p')apply(o.data,p,img.data,img.width);
+ const pm=protMask(os,img.width*img.height);  /* protected pixels are always restored to the ORIGINAL pixel (rgb + alpha) */
+ if(pm){const d=o.data,sr=img.data;for(let i=0;i<pm.length;i++)if(pm[i]){const j=i*4;d[j]=sr[j];d[j+1]=sr[j+1];d[j+2]=sr[j+2];d[j+3]=sr[j+3]}}
+ return o}
+async function exportYTD(y){const data=y.data.slice();let n=0;
+ for(const t of y.tex){const e=t.edit;if(!e||!t.k||!e.hist[e.hp].length)continue;
+  let m=finalOf(decodeTex(y,t),e.hist[e.hp]),o=t.off;for(let l=0;l<t.levels;l++){const b=encLevel(m,t.k);data.set(b,o);o+=b.length;if(l<t.levels-1)m=down(m)}n++}
+ if(!n)throw Error('No edited textures in this YTD yet');
+ const c=await deflate(data),out=new Uint8Array(16+c.length);out.set(y.head);out.set(c,16);return out}
+/* ---------- ped import UI ---------- */
+const peds={ytd:[],mod:[]};let cur=null;
+const esc=s=>s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const COMP={jbib:'Top / jacket',uppr:'Undershirt',lower:'Pants',feet:'Shoes',accs:'Accessory',decl:'Decal',task:'Vest / task',berd:'Mask / beard',hand:'Gloves',hair:'Hair',head:'Head',teef:'Teeth'};
+const comp=n=>{const m=/^(p_)?([a-z]+)/i.exec(n);return m?(m[1]?'Prop: ':'')+(COMP[m[2].toLowerCase()]||m[2]):''};
+function thumb(img){const c=document.createElement('canvas');c.width=img.width;c.height=img.height;c.getContext('2d').putImageData(img,0,0);const s=document.createElement('canvas');s.width=s.height=48;s.getContext('2d').drawImage(c,0,0,48,48);return s.toDataURL()}
+function stash(){if(cur&&orig){cur.t.edit={hist,hp};if(ops().length)mkThumb(cur.t,finalOf(orig,ops()))}}
+function renderPed(){let h='';
+ peds.ytd.forEach((y,yi)=>{h+=`<div class="yh">📦 ${esc(y.name)}<small>${comp(y.name)}</small></div>`;
+  y.tex.forEach((t,ti)=>{const ed=t.edit&&t.edit.hist[t.edit.hp].length;h+=`<div class="tx${cur&&cur.t===t?' on':''}${t.k?'':' dis'}" ${t.k?'draggable="true" ':''}data-y="${yi}" data-t="${ti}" title="${t.k?'Click to edit · drag onto the 3D model to preview':'Format '+t.fmt+' cannot be edited'}"><input type="checkbox" class="ck" ${t.k&&t.sel!==false?'checked':''} ${t.k?'':'disabled'}><img draggable="false" src="${t.th||''}"><div><b>${esc(t.name)}</b><small>${t.w}×${t.h} · ${t.fmt}${t.k?'':' · not editable'}${ed?' · edited':''}</small></div></div>`})});
+ if(peds.mod.length)h+=`<div class="yh">🧍 Models<small>open 🧊 3D Ped Preview to view</small></div>`+peds.mod.map(m=>`<div class="tx dis"><div><b>${esc(m.name)}</b><small>${m.name.split('.').pop().toUpperCase()} · ${(m.size/1024).toFixed(0)} KB · kept unchanged</small></div></div>`).join('');
+ morphInto($('#ped'),h,peds.ytd.map(y=>y.name).join('|')+'#'+peds.mod.map(m=>m.name).join('|'))}
+$('#ped').onclick=e=>{const r=e.target.closest('.tx[data-y]');if(!r)return;const y=peds.ytd[r.dataset.y],t=y.tex[r.dataset.t];if(e.target.classList.contains('ck')){t.sel=e.target.checked;rcCount();return}if(!t.k)return toast('Format '+t.fmt+' cannot be edited');openTex(y,t)};
+function openTex(y,t){try{const img=decodeTex(y,t);setImage(img,t.name);cur={y,t};if(t.edit){hist=t.edit.hist;hp=t.edit.hp}$('#sInfo').textContent=`${y.name} › ${t.name} · ${t.w}×${t.h} · ${t.fmt}`;render();renderPed()}catch(e){toast('Could not read texture: '+e.message)}}
+/* fast content signature (size + two 32-bit hashes over every 4 bytes) – used to recognise the same file selected twice */
+function fastSig(ab){const n4=ab.byteLength>>2,v=new Uint32Array(ab,0,n4);let h1=0x811c9dc5|0,h2=0x9e3779b9|0;
+ for(let i=0;i<n4;i++){const w=v[i];h1=Math.imul(h1^w,16777619);h2=Math.imul(h2+w|0,2246822519)^(h2>>>15)}
+ const t=new Uint8Array(ab,n4*4);for(let i=0;i<t.length;i++){h1=Math.imul(h1^t[i],16777619);h2=(h2+t[i])|0}
+ return(h1>>>0).toString(36)+'.'+(h2>>>0).toString(36)}
+const uniqName=(n,list)=>{const m=/^(.*?)(\.[^.]*)?$/.exec(n);let k=2,c;do c=`${m[1]} (${k++})${m[2]||''}`;while(list.some(q=>q.name===c));return c};
+let impBid=0;
+/* Imports any number of YTD / YDD / YDR files in one go (Ctrl+A, Ctrl-click, Shift-click, folder or drag & drop all end up here).
+   - the same file selected twice (same name + identical content) is imported once, also across several imports
+   - a newer version of an already imported file (same name, different content) replaces the old one, as before
+   - two different files with the same name in ONE selection (e.g. from two folders) are both kept: the second one gets " (2)"
+   - one broken file never stops the rest */
+async function importPed(fl){fl=[...fl];const er=[],bid=++impBid;let ig=0,nt=0,ny=0,nm=0,dup=0,upd=0,both=0,i=0;
+ for(const f of fl){i++;const x=f.name.split('.').pop().toLowerCase();
+  if(fl.length>3)toast(`Importing ${i} / ${fl.length}…`,1);
+  try{if(x=='ytd'||x=='ydd'||x=='ydr'){
+    const ab=await f.arrayBuffer(),sig=f.size+':'+fastSig(ab),list=x=='ytd'?peds.ytd:peds.mod;
+    if(list.some(q=>q.src===f.name&&q.sig===sig)){dup++;continue}
+    let name=f.name;const old=list.find(q=>q.bid!==bid&&(q.src===f.name||q.name===f.name));
+    if(!old&&list.some(q=>q.name===name)){name=uniqName(name,list);both++}
+    if(x=='ytd'){const y=await parseYTD(ab);y.name=name;y.src=f.name;y.sig=sig;y.bid=bid;
+     for(const t of y.tex){if(t.k)try{mkThumb(t,decodeTex(y,t))}catch(e){t.k=null}await new Promise(r=>setTimeout(r))}
+     if(old){peds.ytd=peds.ytd.filter(q=>q!==old);upd++}peds.ytd.push(y);nt+=y.tex.length;ny++}
+    else{const v=new DataView(ab,0,Math.min(16,ab.byteLength));if(v.byteLength<16||v.getUint32(0,true)!=0x37435352)throw Error('not a valid GTA V model resource');
+     if(old){peds.mod=peds.mod.filter(q=>q!==old);upd++}peds.mod.push({name,size:f.size,file:f,src:f.name,sig,bid});nm++}}
+   else ig++}catch(e){er.push(f.name+': '+e.message)}}
+ peds.ytd.sort((a,b)=>a.name.localeCompare(b.name));peds.mod.sort((a,b)=>a.name.localeCompare(b.name));renderPed();leaveHome();
+ const msg=(ny||nm?`Imported ${nt} texture${nt==1?'':'s'}`+(ny>1?` from ${ny} YTD files`:'')+(nm?`, ${nm} model${nm==1?'':'s'}`:''):'No new files imported')
+  +(dup?` · ${dup} duplicate${dup==1?'':'s'} skipped`:'')+(upd?` · ${upd} updated`:'')+(both?` · ${both} same-name file${both==1?'':'s'} kept as "(2)"`:'')+(ig?` · ${ig} other file${ig==1?'':'s'} ignored`:'');
+ toast(er.length?msg+'\n'+er.join('\n'):msg,!er.length)}
+/* Open Texture / drop: one picture → open it in the editor; any YTD / YDD / YDR files → import them all together */
+function route(fl){fl=[...fl];if(!fl.length)return;const x=f=>f.name.split('.').pop().toLowerCase(),isP=f=>['ytd','ydd','ydr'].includes(x(f));
+ if(fl.some(isP))return importPed(fl);
+ loadFile(fl[0]);if(fl.length>1)setTimeout(()=>toast(`Opened "${fl[0].name}" – only one image can be edited at a time. Select several YTD files to import them together.`,1),300)}
+async function filesFromDrop(dt){const out=[],ents=[...dt.items].map(i=>i.webkitGetAsEntry&&i.webkitGetAsEntry()).filter(Boolean);
+ const walk=async en=>{if(en.isFile)out.push(await new Promise(r=>en.file(r)));else{const rd=en.createReader(),all=[];for(;;){const b=await new Promise(r=>rd.readEntries(r));if(!b.length)break;all.push(...b)}for(const c of all)await walk(c)}};
+ if(!ents.length)return[...dt.files];for(const e of ents)await walk(e);return out}
+$('#bPed').onclick=()=>$('#dped').showModal();$('#pX').onclick=()=>$('#dped').close();
+$('#pFiles').onclick=()=>$('#fpm').click();$('#pDir').onclick=()=>$('#fpd').click();
+$('#fpm').onchange=$('#fpd').onchange=e=>{$('#dped').close();importPed([...e.target.files]);e.target.value=''};
+/* ---------- Dual color system ---------- */
+const slots=['#d62828','#ffffff'];let si=0,tool='area',pv=[],guide=null,lp=null,sp=false,raf=0;
+const nx=()=>(si+1)%slots.length,slotRGB=i=>[1,3,5].map(k=>parseInt(slots[i].substr(k,2),16));
+const toRuns=idx=>{const r=[];let s=idx[0],l=1;for(let k=1;k<idx.length;k++){if(idx[k]==idx[k-1]+1)l++;else{r.push(s,l);s=idx[k];l=1}}r.push(s,l);return r};
+const fromRuns=r=>{const a=[];for(let k=0;k<r.length;k+=2)for(let j=0;j<r[k+1];j++)a.push(r[k]+j);return Int32Array.from(a)};
+function renderSw(){morphInto($('#sw'),slots.map((c,i)=>`<button class="sl${i==si?' on':''}" data-i="${i}" style="background:${c}" title="Color ${'ABCDEFGH'[i]}${i==si?' (active)':''} – right-click to remove">${'ABCDEFGH'[i]}</button>`).join('')+'<button id="swAdd" title="Add another color (up to 8)">＋</button><button id="swSw" title="Swap colors A and B (X)">⇄</button>')}
+function syncCol(){const c=slotRGB(si);$('#col').value=$('#hex').value=slots[si];$('#R').value=c[0];$('#G').value=c[1];$('#B').value=c[2];renderSw()}
+function swap(){[slots[0],slots[1]]=[slots[1],slots[0]];syncCol()}
+$('#sw').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.i!=null){si=+b.dataset.i;syncCol()}else if(b.id=='swAdd'){if(slots.length>=8)return toast('Up to 8 colors');slots.push('#'+Math.floor(Math.random()*0xffffff).toString(16).padStart(6,'0'));si=slots.length-1;syncCol()}else swap()};
+$('#sw').oncontextmenu=e=>{e.preventDefault();const b=e.target.closest('.sl');if(b&&slots.length>2){slots.splice(+b.dataset.i,1);si=Math.min(si,slots.length-1);syncCol()}};
+const HINT={area:'Click an area to paint it. Shift+click uses the next color.',lasso:'Draw a free shape with the mouse; it is painted when you release.',split:'Drag a line to divide the last painted area (or the whole texture): active color on one side, next color on the other. Drag the other way to swap sides.',grad:'Drag from start to end: the active color blends into the next color. Applies to the last painted area, or the whole texture.'};
+$('#tools').onclick=e=>{const b=e.target.closest('button');if(!b)return;tool=b.dataset.t;[...$('#tools').children].forEach(x=>x.classList.toggle('on',x===b));$('#hint').textContent=HINT[tool];main.style.cursor=tool=='area'?'crosshair':'cell'};
+function strokes(){octx.lineWidth=2/z;octx.strokeStyle='#4fd1ff';octx.setLineDash([6/z,4/z]);
+ if(lp&&lp.length>1){octx.beginPath();lp.forEach((p,i)=>i?octx.lineTo(p[0],p[1]):octx.moveTo(p[0],p[1]));octx.stroke()}
+ if(guide){octx.beginPath();octx.moveTo(guide[0],guide[1]);octx.lineTo(guide[2],guide[3]);octx.stroke()}}
+const frame=()=>{if(!raf)raf=requestAnimationFrame(()=>{raf=0;render()})};
+function scope(){if(active&&ops().length){const p=ops()[ops().length-1];return{idx:p.idx,L0:p.L0,sm:p.sm,wt:p.wt,rep:true}}
+ const d=orig.data,a=[];for(let i=0;i<W*H;i++)if(d[i*4+3]>8)a.push(i);const idx=Int32Array.from(a);return{idx,L0:meanL(idx),rep:false}}
+const mkOp=(sc,q)=>({idx:sc.idx,sm:sc.sm,wt:sc.wt,m:tool=='grad'?'g':'s',q,c:slotRGB(si),c2:slotRGB(nx()),s:+$('#str').value/100,sh:$('#shade').checked,L0:sc.L0});
+function polyIdx(pts){const c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d',{willReadFrequently:true});x.beginPath();pts.forEach((p,i)=>i?x.lineTo(p[0],p[1]):x.moveTo(p[0],p[1]));x.closePath();x.fill();const d=x.getImageData(0,0,W,H).data,a=[];for(let i=0;i<W*H;i++)if(d[i*4+3]>127)a.push(i);return Int32Array.from(a)}
+const ip=e=>{const r=cv.getBoundingClientRect();return[(e.clientX-r.left)/z,(e.clientY-r.top)/z]};
+const dn0=main.onpointerdown,mv0=main.onpointermove,up0=main.onpointerup;
+main.onpointerdown=e=>{dn0(e);if(tool!='area'&&e.button==0&&!sp&&orig&&!eyedrop){dn.draw=1;dn.pan=false;dn.p0=ip(e);if(tool=='lasso')lp=[dn.p0];else dn.sc=scope()}};
+main.onpointermove=e=>{if(!(dn&&dn.draw))return mv0(e);const p=ip(e);
+ if(tool=='lasso'){const l=lp[lp.length-1];if(Math.hypot(p[0]-l[0],p[1]-l[1])>1){lp.push(p);octx.clearRect(0,0,W,H);strokes()}}
+ else{guide=[...dn.p0,...p];pv=[mkOp(dn.sc,guide)];frame()}};
+main.onpointerup=e=>{if(!(dn&&dn.draw))return up0(e);const d=dn,p=ip(e);dn=null;
+ if(tool=='lasso'){const pts=lp;lp=null;if(pts.length>=3){const idx=polyIdx(pts);if(idx.length){commit(ops().concat({idx,c:slotRGB(si),slot:si,s:+$('#str').value/100,sh:$('#shade').checked,L0:meanL(idx)}));active=true}}render();return}
+ pv=[];guide=null;if(Math.hypot(p[0]-d.p0[0],p[1]-d.p0[1])>=3){commit((d.sc.rep?ops().slice(0,-1):ops()).concat(mkOp(d.sc,[...d.p0,...p])));active=false}render()};
+addEventListener('keydown',e=>{if(/INPUT|SELECT|TEXTAREA/.test(e.target.tagName)&&e.target.type!='range'&&e.target.type!='checkbox')return;if(e.code=='Space'){sp=true;e.preventDefault()}else if(e.key.toLowerCase()=='x'&&!e.ctrlKey&&!e.metaKey)swap()});
+addEventListener('keyup',e=>{if(e.code=='Space')sp=false});
+renderSw();
+/* ---------- Full Ped Recolor ---------- */
+function toHSL(r,g,b){r/=255;g/=255;b/=255;const mx=Math.max(r,g,b),mn=Math.min(r,g,b),l=(mx+mn)/2,dl=mx-mn;let h=0,s=0;if(dl>1e-6){s=dl/(1-Math.abs(2*l-1)||1);h=mx==r?((g-b)/dl+6)%6:mx==g?(b-r)/dl+2:(r-g)/dl+4;h*=60}return[h,s,l]}
+function fromHSL(h,s,l){h=((h%360)+360)%360;const c=(1-Math.abs(2*l-1))*s,x=c*(1-Math.abs((h/60)%2-1)),m=l-c/2,v=[[c,x,0],[x,c,0],[0,c,x],[0,x,c],[x,0,c],[c,0,x]][(h/60|0)%6];return[(v[0]+m)*255,(v[1]+m)*255,(v[2]+m)*255]}
+function applyRe(d,p,od,w){if(!p.hs){p.hs=toHSL(...p.S);p.ht=toHSL(...p.T);p.ach=(Math.max(...p.S)-Math.min(...p.S))/255<0.1}
+ const[Sh,Ss,Sl]=p.hs,[Th,Ts,Tl]=p.ht,ach=p.ach,st=p.s==null?1:p.s,n=d.length/4,h=n/w,Sch=(Math.max(...p.S)-Math.min(...p.S))/255;
+ const hr=4+p.tol*0.35,lr=0.03+p.tol*0.002,minCh=Math.max(0.12,0.4*Sch);
+ /* 1) strict colour match – no soft falloff. White / black / grey pixels are never matched unless the source colour itself is neutral */
+ const M=new Uint8Array(n);let any=0;
+ for(let i=0,k=0;k<n;i+=4,k++){if(d[i+3]<8)continue;const r=d[i],g=d[i+1],b=d[i+2],mx=Math.max(r,g,b),mn=Math.min(r,g,b),ch=(mx-mn)/255,l=(mx+mn)/510;
+  if(ach){if(ch<=0.08&&Math.abs(l-Sl)<=lr){M[k]=1;any=1}continue}
+  if(ch<minCh||l>0.93||l<0.07)continue;
+  const dl=mx-mn;let hh=mx==r?((g-b)/dl+6)%6:mx==g?(b-r)/dl+2:(r-g)/dl+4;hh*=60;const dh=Math.abs(hh-Sh),dd=Math.min(dh,360-dh);
+  if(dd<=hr){M[k]=1;any=1}}
+ if(!any)return;
+ /* 2) regions only: explicit picked region (connected), otherwise only large solid regions (thin details & small parts untouched) */
+ let K;if(p.rseed){const si=p.rseed[1]*w+p.rseed[0];if(!M[si])return;K=cleanMask(M,w,h,0,1,si)}else K=cleanMask(M,w,h,2,minRegion(n));
+ /* 3) recolour only the confirmed region – alpha is never touched */
+ for(let k=0;k<n;k++){if(!K[k])continue;const i=k*4,r=d[i],g=d[i+1],b=d[i+2];const[hh,sat,l]=toHSL(r,g,b);let nh,ns,nl;
+  if(!p.sh){nh=Th;ns=Ts;nl=Tl}else{nh=ach?Th:Th+(hh-Sh);ns=ach?Ts:Math.min(1,sat*(Ts/Math.max(Ss,.05)));nl=Tl>=Sl?l+(Tl-Sl)*(1-l)/Math.max(1-Sl,.01):l*(Tl/Math.max(Sl,.01))}
+  const o=fromHSL(nh,ns,Math.max(0,Math.min(1,nl)));d[i]+=(o[0]-r)*st;d[i+1]+=(o[1]-g)*st;d[i+2]+=(o[2]-b)*st}}
+/* ---------- Full Ped Recolor v2: region based (no hue-only replacement) ----------
+   1. find the garment area of every texture from the source colour (shade-invariant match, solid regions only, then grown through
+      attached garment-coloured pixels so no thin / shadowed garment pixel is left behind)
+   2. Full Recolor  = everything inside that area is recoloured (text, logos, multicolour prints, prints touching the texture edge)
+      Preserve Details = only the garment colour is recoloured, prints / text / zippers / buttons / stitching stay as they were
+   3. protection masks are applied last by finalOf(), so protected pixels are always restored to the original */
+function reSeed(S,ct){const d=orig.data,n=W*H,M=new Uint8Array(n),ss=S[0]*S[0]+S[1]*S[1]+S[2]*S[2],chr=Math.max(...S)-Math.min(...S)>=30,ds=new Float32Array(n).fill(1e9);
+ for(let i=0;i<n;i++){const j=i*4;if(d[j+3]<=8)continue;const r=d[j],g=d[j+1],b=d[j+2];let dist;
+  if(chr){const k=(r*S[0]+g*S[1]+b*S[2])/ss;if(k<.6||k>1.7)continue;dist=(Math.abs(r-k*S[0])+Math.abs(g-k*S[1])+Math.abs(b-k*S[2]))/3}
+  else dist=(Math.abs(r-S[0])+Math.abs(g-S[1])+Math.abs(b-S[2]))/3;
+  if(dist<=ct){M[i]=1;ds[i]=dist}}
+ const K=cleanMask(M,W,H,2,minRegion(n));let any=0;for(let i=0;i<n;i++)if(K[i]){any=1;break}if(!any)return null;
+ const D=chamfer(K,W,H);let mx=0;for(let i=0;i<n;i++)if(K[i]&&D[i]>mx)mx=D[i];
+ let bi=-1,bd=1e9;for(let i=0;i<n;i++)if(K[i]&&D[i]>=mx*.6&&ds[i]<bd){bd=ds[i];bi=i}
+ return bi<0?null:[bi%W,(bi/W)|0]}
+function reBase(sx,sy,tol,conn){const n=W*H,d=orig.data,ok0=makeOk(sx,sy,tol,true),M=new Uint8Array(n);let K;
+ const s0=(sy*W+sx)*4,sr=d[s0],sg=d[s0+1],sb=d[s0+2],sl=Math.hypot(sr,sg,sb),chrS=Math.max(sr,sg,sb)-Math.min(sr,sg,sb)>=30&&sl>0;
+ const dark=i=>{if(!chrS)return false;const j=i*4;if(d[j+3]<=8)return false;const r=d[j],g=d[j+1],b=d[j+2],l=Math.hypot(r,g,b);if(l<4)return false;const k=l/sl;return k>=.2&&k<.6&&(r*sr+g*sg+b*sb)/(l*sl)>=.985};
+ const ok=conn?(i=>ok0(i)||dark(i)):ok0;
+ if(conn){K=new Uint8Array(n);const st=[sy*W+sx];K[st[0]]=1;while(st.length){const i=st.pop(),cx=i%W;let j;
+   if(cx>0&&!K[j=i-1]&&ok(j)){K[j]=1;st.push(j)}if(cx<W-1&&!K[j=i+1]&&ok(j)){K[j]=1;st.push(j)}
+   if(i>=W&&!K[j=i-W]&&ok(j)){K[j]=1;st.push(j)}if(i<n-W&&!K[j=i+W]&&ok(j)){K[j]=1;st.push(j)}}}
+ else{for(let i=0;i<n;i++)if(ok(i))M[i]=1;K=cleanMask(M,W,H,2,minRegion(n));
+  /* reconstruction: thin or shadowed garment-coloured pixels attached to the garment belong to it */
+  const st=[];for(let i=0;i<n;i++)if(K[i])st.push(i);
+  while(st.length){const i=st.pop(),cx=i%W;let j;
+   if(cx>0&&M[j=i-1]&&!K[j]){K[j]=1;st.push(j)}if(cx<W-1&&M[j=i+1]&&!K[j]){K[j]=1;st.push(j)}
+   if(i>=W&&M[j=i-W]&&!K[j]){K[j]=1;st.push(j)}if(i<n-W&&M[j=i+W]&&!K[j]){K[j]=1;st.push(j)}}}
+ K=bridgeThin(K,ok,Math.max(4,Math.round(Math.min(W,H)*.012)),3);
+ /* very dark seam / fold shadows of the same fabric colour (same hue direction, too dark for the normal match) */
+
+ if(chrS)for(let it=0;it<2;it++){const add=[];
+  for(let i=0;i<n;i++){if(K[i]||d[i*4+3]<=8)continue;const cx=i%W;
+   if(!((cx>0&&K[i-1])||(cx<W-1&&K[i+1])||(i>=W&&K[i-W])||(i<n-W&&K[i+W])))continue;
+   const j=i*4,r=d[j],g=d[j+1],b=d[j+2],l=Math.hypot(r,g,b);if(l<4)continue;
+   const k=l/sl;if(k<.2||k>=.6)continue;if((r*sr+g*sg+b*sb)/(l*sl)>=.985)add.push(i)}
+  for(const i of add)K[i]=1}
+ const out=[];for(let i=0;i<n;i++)if(K[i])out.push(i);return Int32Array.from(out)}
+function reRegion(od,w,h,p){const o0=orig,w0=W,h0=H;orig={data:od,width:w,height:h};W=w;H=h;
+ try{const ct=10+p.tol*.6,tol=Math.max(8,p.tol*.8);let sd=p.rseed;
+  if(sd){if(sd[0]<0||sd[1]<0||sd[0]>=w||sd[1]>=h||od[(sd[1]*w+sd[0])*4+3]<=8)return null}else sd=reSeed(p.S,ct);
+  if(!sd)return null;const pre=reBase(sd[0],sd[1],tol,!!p.rseed);if(pre.length<16)return null;
+  return buildRegion(sd[0],sd[1],tol,!p.rseed,p.mode=='keep'?'keep':'all',0,pre)}
+ finally{orig=o0;W=w0;H=h0}}
+/* exposed skin + tattoos: shade-invariant, saturated skin match, closed over the tattoo ink, only large areas (no thin parts, no small islands) */
+function skinProt(od,w,h,SK,tol){const n=w*h,M=new Uint8Array(n),ss=SK[0]*SK[0]+SK[1]*SK[1]+SK[2]*SK[2]||1,ct=14+tol*.12;
+ for(let i=0;i<n;i++){const j=i*4;if(od[j+3]<=8)continue;const r=od[j],g=od[j+1],b=od[j+2],mx=Math.max(r,g,b);if(mx-Math.min(r,g,b)<.12*mx)continue;
+  const k=(r*SK[0]+g*SK[1]+b*SK[2])/ss;if(k<.25||k>1.9)continue;
+  if((Math.abs(r-k*SK[0])+Math.abs(g-k*SK[1])+Math.abs(b-k*SK[2]))/3<=ct)M[i]=1}
+ const rad=Math.max(8,Math.round(Math.min(w,h)*.03)),step=(src,val)=>{const o=new Uint8Array(n);for(let i=0;i<n;i++){const x=i%w,c=src[i],l=x>0?src[i-1]:val,r=x<w-1?src[i+1]:val,u=i>=w?src[i-w]:val,dn=i<n-w?src[i+w]:val;o[i]=val?(c&l&r&u&dn):(c|l|r|u|dn)}return o};
+ let A=M;for(let k=0;k<rad;k++)A=step(A,0);for(let k=0;k<rad;k++)A=step(A,1);
+ const B=cleanMask(A,w,h,0,Math.max(512,Math.round(n*.01)));
+ /* skin must contain a SOLID core: the thin anti-aliased fringes between coloured prints (orange/white, yellow/black …) can look skin-toned and
+    be closed into a big blob, but they never contain a solid area. Only components of the closed mask with a real solid core are protected. */
+ const rc=Math.max(3,Math.round(Math.min(w,h)*.008));let C=M;for(let k=0;k<rc;k++)C=step(C,1);for(let k=0;k<rc;k++)C=step(C,0);
+ const minCore=Math.max(100,Math.round(n*.0015)),R=new Uint8Array(n),seen=new Uint8Array(n),q=new Int32Array(n);
+ for(let s0=0;s0<n;s0++){if(!B[s0]||seen[s0])continue;let hd=0,tl=0,core=0;q[tl++]=s0;seen[s0]=1;
+  while(hd<tl){const i=q[hd++],cx=i%w;if(C[i])core++;let j;
+   if(cx>0&&B[j=i-1]&&!seen[j]){seen[j]=1;q[tl++]=j}if(cx<w-1&&B[j=i+1]&&!seen[j]){seen[j]=1;q[tl++]=j}
+   if(i>=w&&B[j=i-w]&&!seen[j]){seen[j]=1;q[tl++]=j}if(i<n-w&&B[j=i+w]&&!seen[j]){seen[j]=1;q[tl++]=j}}
+  if(core>=minCore)for(let k=0;k<tl;k++)R[q[k]]=1}
+ return R}
+function applyRe2(d,p,od,w){const key=[p.S,p.tol,p.mode,p.rseed,p.skin].join('|');
+ if(!p._c||p._c.od!==od||p._c.key!==key){let res=reRegion(od,w,od.length/4/w,p);
+  if(res&&p.skin&&res.idx.length){const sk=skinProt(od,w,od.length/4/w,p.skin,p.tol),keep=[];for(let k=0;k<res.idx.length;k++)if(!sk[res.idx[k]])keep.push(k);
+   if(keep.length<res.idx.length)res={...res,idx:Int32Array.from(keep,k=>res.idx[k]),wt:res.wt?Float32Array.from(keep,k=>res.wt[k]):res.wt,sm:res.sm?Float32Array.from(keep,k=>res.sm[k]):res.sm}}
+  p._c={od,key,res}}
+ const R=p._c.res;if(!R||!R.idx.length)return;
+ apply(d,{idx:R.idx,wt:R.wt,sm:R.sm,L0:R.L0,c:p.T,s:p.s==null?1:p.s,sh:p.sh},od,w)}
+function mkThumb(t,img){const c=document.createElement('canvas');c.width=img.width;c.height=img.height;c.getContext('2d').putImageData(img,0,0);const s=document.createElement('canvas');s.width=s.height=48;const x=s.getContext('2d',{willReadFrequently:true});x.drawImage(c,0,0,48,48);t.td=x.getImageData(0,0,48,48);t.th=s.toDataURL()}
+const thUrl=td=>{const s=document.createElement('canvas');s.width=s.height=48;s.getContext('2d').putImageData(td,0,0);return s.toDataURL()};
+let bidN=0,eyedrop=null,rcInit=0;const bulks=[];
+const hexRGB=h=>[1,3,5].map(k=>parseInt(h.substr(k,2),16)),hexOf=(r,g,b)=>'#'+[r,g,b].map(v=>Math.round(v).toString(16).padStart(2,'0')).join('');
+const targets=sc=>peds.ytd.flatMap(y=>y.tex.filter(t=>t.k&&(sc=='all'||t.sel!==false)).map(t=>({y,t})));
+function syncCur(){if(cur&&cur.t.edit){hist=cur.t.edit.hist;hp=cur.t.edit.hp;active=false;render()}}
+async function bulkApply(cf){const L=targets(cf.scope);if(!L.length)return toast('No editable textures selected');
+ stash();pv=[];const bid=++bidN;
+ for(const{y,t}of L){const op={m:'r',S:cf.S,T:cf.T,c:cf.T,tol:cf.tol,sh:cf.sh,mode:cf.mode,skin:cf.skin,s:1,bid,rseed:rcSeedFor(y.name+'|'+t.name)};
+  const e=t.edit||(t.edit={hist:[[]],hp:0});e.hist.length=e.hp+1;e.hist.push(e.hist[e.hp].concat({...op}));e.hp++;
+  }
+ for(const{y,t}of L){try{mkThumb(t,finalOf(decodeTex(y,t),t.edit.hist[t.edit.hp]))}catch(_){}await new Promise(r=>setTimeout(r))}
+ bulks.push(bid);syncCur();renderPed();toast(`Changed colors in ${L.length} textures`,1)}
+async function undoBulk(){const bid=bulks.pop();if(!bid)return toast('No bulk change to undo');stash();let n=0;
+ for(const y of peds.ytd)for(const t of y.tex){const e=t.edit;if(!e)continue;const cu=e.hist[e.hp];if(!cu.some(o=>o.bid==bid))continue;e.hist.length=e.hp+1;e.hist.push(cu.filter(o=>o.bid!=bid));e.hp++;n++;
+  try{mkThumb(t,finalOf(decodeTex(y,t),e.hist[e.hp]))}catch(_){}await new Promise(r=>setTimeout(r))}
+ syncCur();renderPed();toast(`Restored ${n} textures`,1)}
+async function autoSrc(){const L=targets($('#rcScope').value);if(!L.length)return toast('Import a ped first');toast('Analyzing colors…',1);const B={};
+ for(const{y,t}of L){const d=decodeTex(y,t).data,n=d.length/4,st=Math.max(1,Math.floor(n/40000));
+  for(let p=0;p<n;p+=st){const i=p*4,r=d[i],g=d[i+1],b=d[i+2];if(d[i+3]<128||Math.max(r,g,b)-Math.min(r,g,b)<50)continue;const k=toHSL(r,g,b)[0]/15|0,e=B[k]||(B[k]=[0,0,0,0]);e[0]++;e[1]+=r;e[2]+=g;e[3]+=b}
+  await new Promise(r=>setTimeout(r))}
+ let best=null;for(const e of Object.values(B))if(!best||e[0]>best[0])best=e;
+ if(!best)return toast('No colored area found – pick the source color manually');setSrc(hexOf(best[1]/best[0],best[2]/best[0],best[3]/best[0]));toast('Dominant color detected',1)}
+let rcSeed=null;const rcKey=()=>cur?cur.y.name+'|'+cur.t.name:'';
+const rcSeedFor=k=>($('#rcOnly').checked&&rcSeed&&rcSeed.k==k)?[rcSeed.x,rcSeed.y]:null;
+const rcCfg=()=>({S:hexRGB($('#rcS').value),T:hexRGB($('#rcT').value),tol:+$('#rcTol').value,sh:$('#rcSh').checked,mode:$('#rcMode').value,scope:$('#rcScope').value,skin:$('#rcSkin').checked?hexRGB($('#rcSk').value):null});
+function rcCount(){$('#rcInfo').textContent=targets($('#rcScope').value).length+' textures will be changed'}
+function rcPrev(){rcCount();pv=$('#drc').open&&$('#rcLive').checked&&orig?[{...rcCfg(),m:'r',s:1,rseed:rcSeedFor(rcKey())}]:[];frame()}
+function setSrc(h){rcSeed=null;$('#rcS').value=$('#rcSx').value=h;rcPrev()}
+const pair=(c,x)=>{$(c).oninput=()=>{$(x).value=$(c).value;rcPrev()};$(x).onchange=()=>{let v=$(x).value.trim();if(/^[0-9a-f]{6}$/i.test(v))v='#'+v;if(/^#[0-9a-f]{6}$/i.test(v)){$(c).value=$(x).value=v.toLowerCase();rcPrev()}else{toast('Invalid HEX color');$(x).value=$(c).value}}};
+pair('#rcS','#rcSx');pair('#rcT','#rcTx');pair('#rcSk','#rcSkx');$('#rcSkin').onchange=rcPrev;
+$('#rcSkPick').onclick=()=>{if(!orig)return toast('Open a texture from the list first');eyedrop=2;main.style.cursor='copy';toast('Click a skin area on the texture',1)};
+$('#rcTol').oninput=e=>{$('#rcTv').textContent=e.target.value;rcPrev()};['#rcSh','#rcLive','#rcScope','#rcMode'].forEach(q=>$(q).onchange=rcPrev);
+$('#bRc').onclick=()=>{if(!peds.ytd.length)return toast('Import a FiveM ped first');if(!rcInit){rcInit=1;$('#rcT').value=$('#rcTx').value=slots[0]}$('#drc').show();rcPrev()};
+$('#rcClose').onclick=()=>$('#drc').close();$('#drc').onclose=()=>{pv=[];render()};
+$('#rcAll').onclick=()=>{peds.ytd.forEach(y=>y.tex.forEach(t=>t.sel=true));renderPed();rcCount()};$('#rcNone').onclick=()=>{peds.ytd.forEach(y=>y.tex.forEach(t=>t.sel=false));renderPed();rcCount()};
+$('#rcGo').onclick=()=>{const c=rcCfg();if(c.skin&&Math.hypot(c.S[0]-c.skin[0],c.S[1]-c.skin[1],c.S[2]-c.skin[2])<60)toast('Source color is close to the skin color – skin protection may also protect the clothing',1);bulkApply(c)};$('#rcUndo').onclick=undoBulk;
+$('#rcPick').onclick=()=>{if(!orig)return toast('Open a texture from the list first');eyedrop=1;main.style.cursor='copy';toast('Click on the texture to pick the source color',1)};
+$('#rcAuto').onclick=autoSrc;
+/* ---------- protection tools (brush, overlay, buttons) ---------- */
+let bst=null;const ptmp=document.createElement('canvas');
+function drawProt(){if(!orig)return;const show=$('#pShow').checked,sp=$('#split').checked;if(!show&&!sp&&!bst)return;
+ if(show||bst){let pm=protMask(ops(),W*H);if(bst){pm=pm||new Uint8Array(W*H);for(const i of bst.list)pm[i]=bst.add?1:0}
+  if(pm){ptmp.width=W;ptmp.height=H;const t=ptmp.getContext('2d'),im=t.createImageData(W,H),q=im.data;let c=0;
+   for(let i=0;i<pm.length;i++)if(pm[i]){const j=i*4,x=i%W,y=(i/W)|0,hatch=((x+y)&7)<2;q[j]=hatch?255:230;q[j+1]=hatch?255:50;q[j+2]=hatch?255:80;q[j+3]=hatch?200:110;c++}
+   if(c){t.putImageData(im,0,0);octx.drawImage(ptmp,0,0)}}}
+ if(sp){const sx=Math.round(W*$('#splitX').value/100);octx.fillStyle='#fff';octx.fillRect(sx-1,0,2,H);octx.font=`bold ${Math.max(10,H/36|0)}px sans-serif`;octx.fillStyle='#fffc';octx.fillText('BEFORE',8,Math.max(14,H/30|0));octx.textAlign='right';octx.fillText('AFTER',W-8,Math.max(14,H/30|0));octx.textAlign='left'}}
+const brushTool=()=>{const v=$('#pTool').value;return v=='pb'?1:v=='ub'?2:0};
+function bdisc(x,y){const r=Math.max(.5,+$('#pSize').value/2),r2=r*r;for(let j=Math.floor(y-r);j<=Math.ceil(y+r);j++)for(let i=Math.floor(x-r);i<=Math.ceil(x+r);i++){if(i<0||j<0||i>=W||j>=H)continue;if((i-x)*(i-x)+(j-y)*(j-y)>r2)continue;const k=j*W+i;if(!bst.m[k]){bst.m[k]=1;bst.list.push(k)}}}
+function bseg(e){const r=cv.getBoundingClientRect(),x=(e.clientX-r.left)/z,y=(e.clientY-r.top)/z;if(bst.lx!=null){const L=Math.hypot(x-bst.lx,y-bst.ly),n=Math.max(1,Math.ceil(L));for(let k=1;k<=n;k++)bdisc(bst.lx+(x-bst.lx)*k/n,bst.ly+(y-bst.ly)*k/n)}else bdisc(x,y);bst.lx=x;bst.ly=y}
+const _pd=main.onpointerdown,_pm=main.onpointermove,_pu=main.onpointerup;
+main.onpointerdown=e=>{if(orig&&e.button==0&&brushTool()){main.setPointerCapture(e.pointerId);dn={brush:1};bst={add:brushTool()==1,m:new Uint8Array(W*H),list:[],lx:null,ly:null};bseg(e);render();return}_pd(e)};
+main.onpointermove=e=>{if(bst&&dn&&dn.brush){bseg(e);frame();return}_pm(e)};
+main.onpointerup=e=>{if(bst&&dn&&dn.brush){const b=bst;bst=null;dn=null;if(b.list.length){commit(ops().concat({m:'p',add:b.add,idx:Int32Array.from(b.list),c:[230,60,80],s:1}));active=false}render();return}_pu(e)};
+$('#pSize').oninput=e=>$('#pSizeV').textContent=e.target.value;
+$('#pTool').onchange=()=>{main.style.cursor=$('#pTool').value?'cell':'crosshair'};
+$('#pShow').onchange=$('#split').onchange=$('#splitX').oninput=render;
+$('#pSel').onclick=()=>{if(!orig)return;const p=active&&ops().length?ops()[ops().length-1]:null;if(!p||!p.idx||p.m=='p')return toast('First select an area with the Paint tool (click on the texture)');commit(ops().concat({m:'p',add:true,idx:p.idx,c:[230,60,80],s:1}));active=false;render();toast('Selection protected',1)};
+$('#pClear').onclick=()=>{if(!orig)return;if(!protMask(ops(),W*H))return toast('Nothing is protected');commit(ops().concat({m:'p',add:false,all:true,c:[230,60,80],s:1}));active=false;render();toast('All protection removed (Undo restores it)',1)};
+$('#rcOnly').onchange=rcPrev;
+addEventListener('resize',()=>orig&&fit());render();xf();
+</script>
+<script>
+/* =====================================================================
+   3D PED PREVIEW  (Stage 2)  –  modular: [FORMAT] [RENDERER] [UI]
+   FORMAT   : GTA V RSC7 YDD/YDR reader (geometry, UV, shaders, texture names)
+   RENDERER : plain WebGL, Z-up orbit camera
+   UI       : panel, model list, material->YTD assignment, live texture sync
+   NOTE: the YDD/YDR layout below follows the publicly documented GTA V
+   resource structure. It has been tested ONLY on synthetic files so far.
+   ===================================================================== */
+const PV=(()=>{
+const $=s=>document.querySelector(s);
+/* ------------------------------ [FORMAT] ------------------------------ */
+class FormatError extends Error{}
+const fail=m=>{throw new FormatError(m)};
+const hex=n=>'0x'+(n>>>0).toString(16);
+function joaat(s){let h=0;s=s.toLowerCase();for(let i=0;i<s.length;i++){h=(h+s.charCodeAt(i))>>>0;h=(h+(h<<10))>>>0;h=(h^(h>>>6))>>>0}h=(h+(h<<3))>>>0;h=(h^(h>>>11))>>>0;h=(h+(h<<15))>>>0;return h>>>0}
+const DIFFUSE=joaat('diffusesampler');
+const H16=h=>{const s=(h>>15)&1,e=(h>>10)&31,f=h&1023;return (s?-1:1)*(e==0?f*5.960464477539063e-8:e==31?(f?NaN:Infinity):(1+f/1024)*Math.pow(2,e-15))};
+/* vertex component types (GTA V): size in bytes */
+const CSIZE={1:4,2:4,3:8,5:8,6:12,7:16,8:4,9:4,10:4};
+const SEM=['POSITION','BLENDWEIGHTS','BLENDINDICES','NORMAL','COLOR0','COLOR1','TEXCOORD0','TEXCOORD1','TEXCOORD2','TEXCOORD3','TEXCOORD4','TEXCOORD5','TEXCOORD6','TEXCOORD7','TANGENT','BINORMAL'];
+const s10=x=>(x&512)?x-1024:x;
+function readComp(v,o,t){switch(t){
+ case 1:return[H16(v.getUint16(o,true)),H16(v.getUint16(o+2,true))];
+ case 2:return[v.getFloat32(o,true)];
+ case 3:return[0,1,2,3].map(i=>H16(v.getUint16(o+2*i,true)));
+ case 5:return[v.getFloat32(o,true),v.getFloat32(o+4,true)];
+ case 6:return[v.getFloat32(o,true),v.getFloat32(o+4,true),v.getFloat32(o+8,true)];
+ case 7:return[0,1,2,3].map(i=>v.getFloat32(o+4*i,true));
+ case 8:case 9:return[0,1,2,3].map(i=>v.getUint8(o+i)/255);
+ case 10:{const w=v.getUint32(o,true);return[s10(w&1023)/511,s10((w>>10)&1023)/511,s10((w>>20)&1023)/511,(w>>>30)/3]}}}
+const BUILD='stage8 · winter UI · 3D texture apply v1 (click-select, drag & drop, compare, live edits)';
+const PARSER_VERSION='YDD parser v6 · dict drawables@0x30 count@0x38 · ShaderFx params@0x00 count@0x10 size@0x14 hashes@params+size · data ptrs 0x5…(system)/0x6…(gfx) · build 2026-11-09';
+async function parseResource(ab,fname){
+ const L=[];try{return await parseResource2(ab,fname,L)}catch(e){e.log=L;throw e}}
+async function parseResource2(ab,fname,L){
+ const dv=new DataView(ab),ext=(fname.split('.').pop()||'').toLowerCase();
+ if(ab.byteLength<32)fail('File is too small to be a GTA V resource.');
+ const mg=dv.getUint32(0,true);
+ if(mg==0x38435352)fail('RSC8 resource (GTA V Enhanced / Gen9) – not supported yet.');
+ if(mg!=0x37435352)fail('Not a GTA V RSC7 resource. The file may be encrypted, from another game, or damaged.');
+ const version=dv.getUint32(4,true);L.push(`${fname}: RSC7 version ${version}`);
+ let data;try{data=await inflate(new Uint8Array(ab,16))}catch(e){fail('Could not decompress the resource (encrypted or unknown compression).')}
+ const ss=flagSize(dv.getUint32(8,true));if(ss<0x40||ss>data.length)fail(`Unexpected resource layout (system size ${ss}, data ${data.length}).`);
+ L.push(`system segment ${ss} bytes, total ${data.length}, flags sys=${hex(dv.getUint32(8,true))} gfx=${hex(dv.getUint32(12,true))}`);
+ const dump=(o,n)=>{let r=[];for(let i=0;i<n;i+=16){let h=[];for(let j=0;j<16&&o+i+j<data.length;j++)h.push(data[o+i+j].toString(16).padStart(2,'0'));r.push(hex(o+i).padEnd(8)+h.join(' '))}return r.join('\n')};
+ L.push('first 0x60 bytes of the resource:\n'+dump(0,0x60));
+ const v=new DataView(data.buffer,data.byteOffset,data.length);
+ const u8=o=>v.getUint8(o),u16=o=>v.getUint16(o,true),u32=o=>v.getUint32(o,true);
+ const chk=(o,w)=>{if(o<0||o+w>data.length)fail(`Read outside file at ${hex(o)} (${w} bytes).`)};
+ const vp=(o,what)=>{chk(o,8);const lo=u32(o),hi=u32(o+4);if(!lo&&!hi)return -1;
+  if(hi||(lo>>>28)!=5){L.push(`bytes around ${hex(o)}:\n`+dump(Math.max(0,o&~15),48));fail(`${what}: expected a virtual pointer at ${hex(o)}, found ${hex(hi)}:${hex(lo)}.`)}
+  const t=lo&0x0FFFFFFF;if(t>=ss)fail(`${what}: pointer ${hex(t)} points past the system segment.`);return t};
+ const pp=(o,what)=>{chk(o,8);const lo=u32(o),hi=u32(o+4);if(!lo&&!hi)return -1;
+  const pf=lo>>>28;/* 0x6… = graphics segment; 0x5… = system segment (this file stores vertex/index data there) */
+  if(hi||(pf!=5&&pf!=6))fail(`${what}: expected a data pointer (0x5… or 0x6…) at ${hex(o)}, found ${hex(hi)}:${hex(lo)}.`);
+  const t=(pf==6?ss:0)+(lo&0x0FFFFFFF);if(t>=data.length)fail(`${what}: data pointer ${hex(lo)} is outside the file.`);return t};
+ const str=o=>{let s='',j=o;while(j<ss&&data[j]&&s.length<100)s+=String.fromCharCode(data[j++]);return(/^[\x20-\x7e]{1,100}$/.test(s)&&j<ss&&!data[j])?s:null};
+ /* ---- shaders ---- */
+ function readShader(sp,si){
+  /* grmShaderFx (no vtable): 0x00 params ptr, 0x08 name hash, 0x10 param count (u8), 0x11 bucket, 0x14 ParameterSize (u16), 0x16 DataSize (u16), 0x18 file hash.
+     Parameter block @params ptr: n x 16-byte headers {u8 type @+0, u64 ptr @+8}, then data, then n x u32 name hashes at (params + ParameterSize). */
+  const n=u8(sp+0x10),psz=u16(sp+0x14),pb=vp(sp+0x00,`shader ${si} parameters`);const out={diff:null,texs:[],n};
+  if(pb<0||!n){return out}
+  if(n>64||psz<16*n+4*n||pb+psz>data.length){L.push(`shader ${si}: implausible parameter header (count ${n}, size ${psz})`);return out}
+  const texName=tp=>{for(const no of[0x28,0x20]){const np=u32(tp+no),hi=u32(tp+no+4);if(!hi&&(np>>>28)==5){const s=str(np&0x0FFFFFFF);if(s)return s}}return null};
+  for(let i=0;i<n;i++){
+   const ty=u8(pb+16*i),lo=u32(pb+16*i+8),hi=u32(pb+16*i+12);
+   if(ty!=0||hi||(lo>>>28)!=5||(lo&0x0FFFFFFF)>=ss)continue;
+   const nm=texName(lo&0x0FFFFFFF);if(!nm)continue;
+   out.texs.push(nm);if(u32(pb+psz+4*i)==DIFFUSE)out.diff=nm}
+  if(!out.diff&&out.texs.length)out.diff=out.texs.find(t=>!/^(none|givemechecker)$/i.test(t))||out.texs[0];
+  out.layout='ShaderFx';return out}
+ /* ---- geometry ---- */
+ function readGeometry(g,tag){
+  const vb=vp(g+0x18,tag+' vertex buffer'),ib=vp(g+0x38,tag+' index buffer');
+  if(vb<0||ib<0)fail(`${tag}: missing vertex or index buffer.`);
+  const stride=u16(vb+8),vc=u32(vb+0x18);let dp=pp(vb+0x10,tag+' vertex data');if(dp<0)dp=pp(vb+0x20,tag+' vertex data (2)');
+  const di=vp(vb+0x30,tag+' vertex declaration');
+  if(dp<0||di<0)fail(`${tag}: missing vertex data or declaration.`);
+  if(!vc||vc>200000)fail(`${tag}: implausible vertex count ${vc}.`);
+  const flags=u32(di),dstride=u16(di+4),tlo=u32(di+8),thi=u32(di+12);
+  const comps=[];let off=0;
+  for(let s=0;s<16;s++)if((flags>>s)&1){const t=((s<8?tlo>>>(4*s):thi>>>(4*(s-8)))&15);const sz=CSIZE[t];
+   if(!sz)fail(`${tag}: unsupported vertex component type ${t} for ${SEM[s]}.`);comps.push({s,t,off});off+=sz}
+  if(off!=dstride||(stride&&stride!=dstride))fail(`${tag}: vertex layout size ${off} does not match stride ${dstride}/${stride}. Unsupported vertex format.`);
+  if(dp+vc*dstride>data.length)fail(`${tag}: vertex data runs past the end of the file.`);
+  const cP=comps.find(c=>c.s==0),cN=comps.find(c=>c.s==3),cU=comps.find(c=>c.s==6);
+  if(!cP||(cP.t!=6&&cP.t!=7))fail(`${tag}: no float POSITION found in vertex format (flags ${hex(flags)}).`);
+  const pos=new Float32Array(vc*3),nrm=new Float32Array(vc*3),uv=new Float32Array(vc*2);
+  for(let i=0;i<vc;i++){const b=dp+i*dstride;const P=readComp(v,b+cP.off,cP.t);pos[3*i]=P[0];pos[3*i+1]=P[1];pos[3*i+2]=P[2];
+   if(!isFinite(P[0]+P[1]+P[2])||Math.abs(P[0])>1000||Math.abs(P[1])>1000||Math.abs(P[2])>1000)fail(`${tag}: vertex ${i} has an invalid position – vertex layout probably misread.`);
+   if(cN){const N=readComp(v,b+cN.off,cN.t);nrm[3*i]=N[0];nrm[3*i+1]=N[1];nrm[3*i+2]=N[2]}
+   if(cU&&(cU.t==5||cU.t==1)){const U=readComp(v,b+cU.off,cU.t);uv[2*i]=U[0];uv[2*i+1]=U[1]}}
+  const ic=u32(ib+8),ip=pp(ib+0x10,tag+' index data');
+  if(ip<0||!ic||ic%3||ic>600000)fail(`${tag}: invalid index buffer (count ${ic}).`);
+  if(ip+ic*2>data.length)fail(`${tag}: index data runs past the end of the file.`);
+  const idx=new Uint16Array(ic);let mx=0;for(let i=0;i<ic;i++){const x=u16(ip+2*i);idx[i]=x;if(x>mx)mx=x}
+  if(mx>=vc)fail(`${tag}: index ${mx} is out of range (${vc} vertices).`);
+  const hasUv=!!(cU&&(cU.t==5||cU.t==1));let hasN=!!cN;
+  if(!hasUv)L.push(`${tag}: no TEXCOORD0 – textures cannot be mapped on this part`);
+  if(!hasN||!nrm.some(x=>x)){hasN=false;const nn=new Float32Array(vc*3);
+   for(let t=0;t<ic;t+=3){const a=idx[t],b=idx[t+1],c=idx[t+2];const ux=pos[3*b]-pos[3*a],uy=pos[3*b+1]-pos[3*a+1],uz=pos[3*b+2]-pos[3*a+2],wx=pos[3*c]-pos[3*a],wy=pos[3*c+1]-pos[3*a+1],wz=pos[3*c+2]-pos[3*a+2];
+    const nx=uy*wz-uz*wy,ny=uz*wx-ux*wz,nz=ux*wy-uy*wx;for(const q of[a,b,c]){nn[3*q]+=nx;nn[3*q+1]+=ny;nn[3*q+2]+=nz}}
+   for(let i=0;i<vc;i++){const l=Math.hypot(nn[3*i],nn[3*i+1],nn[3*i+2])||1;nrm[3*i]=nn[3*i]/l;nrm[3*i+1]=nn[3*i+1]/l;nrm[3*i+2]=nn[3*i+2]/l}}
+  return{pos,nrm,uv,idx,hasUv,hasN,vc,fmt:comps.map(c=>SEM[c.s]+':'+c.t).join(' ')}}
+ function readDrawable(o,tag){
+  const shaders=[],sg=vp(o+0x10,tag+' shader group');
+  if(sg>=0){const sa=vp(sg+0x10,tag+' shader array'),sc=u16(sg+0x18);if(sa>=0&&sc<=64)for(let i=0;i<sc;i++){const sp=vp(sa+8*i,`${tag} shader ${i}`);shaders.push(sp<0?{diff:null,texs:[]}:readShader(sp,i))}}
+  let parts=[],lod='';
+  for(const [k,nm] of[[0x50,'high'],[0x58,'med'],[0x60,'low'],[0x68,'vlow']]){
+   const ls=vp(o+k,tag+' model list '+nm);if(ls<0)continue;const arr=vp(ls,tag+' model array'),mc=u16(ls+8);if(arr<0||!mc||mc>64)continue;
+   for(let m=0;m<mc;m++){const mp=vp(arr+8*m,`${tag} model ${m}`);if(mp<0)continue;
+    const ga=vp(mp+8,`${tag} geometries`),gc=u16(mp+0x10),sm=vp(mp+0x20,`${tag} shader mapping`);
+    if(ga<0||!gc||gc>64)continue;
+    for(let q=0;q<gc;q++){const gp=vp(ga+8*q,`${tag} geometry ${q}`);if(gp<0)continue;
+     const part=readGeometry(gp,`${tag} model ${m} geometry ${q}`);part.shader=sm>=0?u16(sm+2*q):q;part.model=m;part.geo=q;parts.push(part)}}
+   if(parts.length){lod=nm;break}}
+  if(!parts.length)fail(`${tag}: no geometry found.`);
+  L.push(`${tag}: ${parts.length} part(s) from ${lod} LOD, ${parts.reduce((a,p)=>a+p.idx.length/3,0)} triangles, ${shaders.length} shader(s)`);
+  for(const p of parts)L.push(`  part m${p.model}g${p.geo}: ${p.vc} verts, shader ${p.shader}, vertex format [${p.fmt}]`);
+  for(let i=0;i<shaders.length;i++)L.push(`  shader ${i}: diffuse=${shaders[i].diff||'(none)'} textures=[${shaders[i].texs.join(', ')}]`);
+  for(const p of parts){const s=shaders[p.shader];p.diff=s?s.diff:null}
+  return{parts,shaders}}
+ const drawables=[];
+ if(ext=='ydr'){drawables.push({label:'drawable',...readDrawable(0,'drawable')})}
+ else{
+  /* DrawableDictionary: 0x20 hashes ptr, 0x28 hash count/capacity (u16,u16), 0x30 drawables ptr, 0x38 count/capacity (u16,u16) */
+  const ha=vp(0x20,'hash array'),hc=u16(0x28),da=vp(0x30,'drawable array'),dc=u16(0x38);
+  L.push(`dictionary: ${hc} hash(es) @${ha>=0?hex(ha):'null'}, ${dc} drawable(s) @${da>=0?hex(da):'null'}`);
+  if(da<0||!dc||dc>200)fail(`No drawable dictionary found (drawable pointer ${da<0?'null':hex(da)}, count ${dc}) – is this really a YDD?`);
+  if(hc!=dc)L.push(`warning: hash count ${hc} differs from drawable count ${dc}`);
+  for(let i=0;i<dc;i++){const dp=vp(da+8*i,`drawable ${i}`);if(dp<0)continue;
+   const h=ha>=0?u32(ha+4*i):0;drawables.push({label:`d${i}${h?' ('+hex(h)+')':''}`,...readDrawable(dp,'drawable '+i)})}
+ }
+ if(!drawables.length)fail('The file contains no drawables.');
+ return{name:fname,drawables,log:L}}
+/* ------------------------------ [RENDERER] ------------------------------ */
+let cvs,gl,prog,U={},A={},raf=0,dirty=1,open=false,hintOn=false;
+const cam={yaw:0,pitch:.12,dist:3,t:[0,0,.9]};
+const RM=matchMedia('(prefers-reduced-motion: reduce)');let tw=null,goalDist=null,lastT=0,dragging=false;const vel={y:0,p:0};
+const ease3=k=>k<.5?4*k*k*k:1-Math.pow(-2*k+2,3)/2,easeO=k=>1-Math.pow(1-k,4);
+function goTo(to,ms,fn){goalDist=null;vel.y=vel.p=0;const f={yaw:cam.yaw,pitch:cam.pitch,dist:cam.dist,t:cam.t.slice()},T={yaw:to.yaw!=null?to.yaw:f.yaw,pitch:to.pitch!=null?to.pitch:f.pitch,dist:to.dist!=null?to.dist:f.dist,t:to.t?to.t.slice():f.t.slice()};
+ let d=(T.yaw-f.yaw)%(2*Math.PI);if(d>Math.PI)d-=2*Math.PI;if(d<-Math.PI)d+=2*Math.PI;T.yaw=f.yaw+d;
+ if(RM.matches||!open){cam.yaw=T.yaw;cam.pitch=T.pitch;cam.dist=T.dist;cam.t=T.t;tw=null;kick();return}
+ tw={f,T,ms:ms||520,fn:fn||ease3,t0:performance.now()};kick()}
+function snapFade(ms){if(RM.matches||!open||!gl||!cvs||!cvs.width)return;const s=document.getElementById('p3dSnap');if(!s)return;if(s.width!==cvs.width||s.height!==cvs.height){s.width=cvs.width;s.height=cvs.height}
+ s.getContext('2d').drawImage(cvs,0,0);s.getAnimations().forEach(a=>a.cancel());s.animate([{opacity:1},{opacity:0}],{duration:ms||260,easing:'cubic-bezier(.4,0,.2,1)'})}
+const lerp3=(a,b,t)=>a.map((x,i)=>x+(b[i]-x)*t);
+const mul=(a,b)=>{const o=new Float32Array(16);for(let c=0;c<4;c++)for(let r=0;r<4;r++){let s=0;for(let k=0;k<4;k++)s+=a[k*4+r]*b[c*4+k];o[c*4+r]=s}return o};
+const persp=(f,a,n,fa)=>{const t=1/Math.tan(f/2),o=new Float32Array(16);o[0]=t/a;o[5]=t;o[10]=(fa+n)/(n-fa);o[11]=-1;o[14]=2*fa*n/(n-fa);return o};
+const cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],nor=a=>{const l=Math.hypot(...a)||1;return a.map(x=>x/l)},sub=(a,b)=>a.map((x,i)=>x-b[i]);
+const lookAt=(e,t,u)=>{const f=nor(sub(t,e)),s=nor(cross(f,u)),w=cross(s,f),o=new Float32Array(16);
+ o[0]=s[0];o[4]=s[1];o[8]=s[2];o[1]=w[0];o[5]=w[1];o[9]=w[2];o[2]=-f[0];o[6]=-f[1];o[10]=-f[2];
+ o[12]=-(s[0]*e[0]+s[1]*e[1]+s[2]*e[2]);o[13]=-(w[0]*e[0]+w[1]*e[1]+w[2]*e[2]);o[14]=f[0]*e[0]+f[1]*e[1]+f[2]*e[2];o[15]=1;return o};
+const eyePos=()=>{const c=Math.cos(cam.pitch);return[cam.t[0]+cam.dist*Math.sin(cam.yaw)*c,cam.t[1]+cam.dist*Math.cos(cam.yaw)*c,cam.t[2]+cam.dist*Math.sin(cam.pitch)]};
+const VS=`attribute vec3 p;attribute vec3 n;attribute vec2 u;uniform mat4 mvp;varying vec3 vn;varying vec2 vu;void main(){vn=n;vu=u;gl_Position=mvp*vec4(p,1.);}`;
+const FS=`#ifdef GL_FRAGMENT_PRECISION_HIGH
+precision highp float;
+#else
+precision mediump float;
+#endif
+varying vec3 vn;varying vec2 vu;uniform sampler2D tx;uniform float hasTx,mode,amb,key,unlit,cut,hi;uniform vec3 L;
+void main(){vec3 n=normalize(vn);if(!gl_FrontFacing)n=-n;vec3 b;
+ if(mode>.5){vec2 g=floor(vu*16.);float c=mod(g.x+g.y,2.);b=vec3(fract(vu.x),fract(vu.y),.35)*(.55+.45*c);if(vu.x<0.||vu.x>1.||vu.y<0.||vu.y>1.)b=mix(b,vec3(1.,0.,0.),.55);}
+ else if(hasTx>.5){vec4 t=texture2D(tx,vu);if(cut>.5&&t.a<.5)discard;b=t.rgb;}else b=vec3(.62,.62,.68);
+ float li=amb+key*max(dot(n,L),0.)+.25*key*max(dot(n,-L),0.);vec3 cc=unlit>.5?b:b*li;gl_FragColor=vec4(mix(cc,vec3(.3,.55,1.),hi),1.);}`;
+function initGL(){if(gl)return true;cvs=$('#p3dGl');gl=cvs.getContext('webgl2',{antialias:true,alpha:false,preserveDrawingBuffer:true});isGL2=!!gl;if(!gl)gl=cvs.getContext('webgl',{antialias:true,alpha:false,preserveDrawingBuffer:true});
+ if(gl){aniso=gl.getExtension('EXT_texture_filter_anisotropic')||gl.getExtension('WEBKIT_EXT_texture_filter_anisotropic');maxAniso=aniso?gl.getParameter(aniso.MAX_TEXTURE_MAX_ANISOTROPY_EXT):1}
+ if(!gl){msg('WebGL is not available in this browser – the 3D preview cannot run.');return false}
+ const sh=(t,s)=>{const o=gl.createShader(t);gl.shaderSource(o,s);gl.compileShader(o);if(!gl.getShaderParameter(o,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(o));return o};
+ prog=gl.createProgram();gl.attachShader(prog,sh(gl.VERTEX_SHADER,VS));gl.attachShader(prog,sh(gl.FRAGMENT_SHADER,FS));gl.linkProgram(prog);
+ for(const k of['mvp','tx','hasTx','mode','amb','key','unlit','cut','hi','L'])U[k]=gl.getUniformLocation(prog,k);
+ for(const k of['p','n','u'])A[k]=gl.getAttribLocation(prog,k);gl.enable(gl.DEPTH_TEST);return true}
+let showOrig=false,isGL2=false,aniso=null,maxAniso=1;
+const pot=x=>(x&(x-1))==0;
+const texCache=new Map(),baseCache=new WeakMap();
+function gpuPart(p){if(p.g)return p.g;const d=new Float32Array(p.vc*8);for(let i=0;i<p.vc;i++){d.set(p.pos.subarray(3*i,3*i+3),8*i);d.set(p.nrm.subarray(3*i,3*i+3),8*i+3);d.set(p.uv.subarray(2*i,2*i+2),8*i+6)}
+ const vb=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,vb);gl.bufferData(gl.ARRAY_BUFFER,d,gl.STATIC_DRAW);
+ const ib=gl.createBuffer();gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,ib);gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,p.idx,gl.STATIC_DRAW);
+ const w=[];for(let t=0;t<p.idx.length;t+=3)w.push(p.idx[t],p.idx[t+1],p.idx[t+1],p.idx[t+2],p.idx[t+2],p.idx[t]);
+ const wb=gl.createBuffer();gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,wb);gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,new Uint16Array(w),gl.STATIC_DRAW);
+ return p.g={vb,ib,wb,n:p.idx.length,wn:w.length}}
+function texImage(y,t){ // current pixels of a texture: YTD (incl. unsaved edits), an added image, or the live editor view
+ if(t.img)return t.img;
+ if(t.live){if(!orig)throw Error('No image is open in the editor');return showOrig?orig:final(false)}
+ if(typeof cur!=='undefined'&&cur&&cur.t===t&&orig)return showOrig?orig:final(false);
+ let b=baseCache.get(t);if(!b){b=decodeTex(y,t);baseCache.set(t,b)}
+ if(showOrig)return b;
+ const e=t.edit;return(e&&e.hist[e.hp].length)?finalOf(b,e.hist[e.hp]):b}
+const tkey=(y,t)=>y.name+'|'+t.name;
+function glTex(y,t){const k=tkey(y,t);let c=texCache.get(k);
+ if(!c){c={tex:gl.createTexture(),stale:true};texCache.set(k,c)}
+ if(c.stale){let img;c.err=null;try{img=texImage(y,t)}catch(e){c.err=e.message;c.stale=false;return null}
+  gl.bindTexture(gl.TEXTURE_2D,c.tex);gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,false);gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,false);gl.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL,gl.NONE);
+  /* full-resolution RGBA8 upload (no downscaling, no compression); GTA clothing UVs wrap like in the game */
+  gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,img);
+  const P=isGL2||(pot(img.width)&&pot(img.height));   /* WebGL2: mipmaps + REPEAT also for non-power-of-two sizes */
+  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,P?gl.REPEAT:gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,P?gl.REPEAT:gl.CLAMP_TO_EDGE);
+  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);
+  if(P){gl.generateMipmap(gl.TEXTURE_2D);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR)}else gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);
+  if(aniso)gl.texParameterf(gl.TEXTURE_2D,aniso.TEXTURE_MAX_ANISOTROPY_EXT,Math.min(16,maxAniso));
+  c.stale=false;c.w=img.width;c.h=img.height}
+ return c.err?null:c.tex}
+function invalidate(y,t){if(!y){texCache.forEach(c=>c.stale=true)}else{const c=texCache.get(tkey(y,t));if(c)c.stale=true}dirty=1}
+/* ------------------------------ [UI / SCENE] ------------------------------ */
+const models=new Map();  // key -> {name,file,ok,err,drawables,log,show}
+const assign={};          // partKey -> 'auto' | 'none' | 'ytdName|texName'
+const hidden=new Set();
+const msg=t=>{$('#p3dMsg').textContent=t||''};
+const compOf=n=>{const m=/(head|berd|hair|uppr|lower|hand|feet|teef|accs|task|decl|jbib)_(\d{3})/i.exec(n);return m?{c:m[1].toLowerCase(),n:m[2]}:null};
+const loose={name:'Added images',tex:[]},liveY={name:'Editor image'},liveT={name:'Live editor view',k:'live',fmt:'live',w:0,h:0,live:1};
+const allTex=()=>{const a=[];for(const y of peds.ytd)for(const t of y.tex)if(t.k)a.push({y,t});
+ for(const t of loose.tex)a.push({y:loose,t});
+ if(orig&&!cur){liveT.w=W;liveT.h=H;a.push({y:liveY,t:liveT})}return a};
+const pkey=(m,d,p)=>`${m.name}|${d}|m${p.model}g${p.geo}`;
+function resolve(m,di,p){const key=pkey(m,di,p),a=assign[key]||'auto',T=allTex();
+ if(a=='none')return{how:'none'};
+ if(a!='auto'){const [yn,tn]=a.split('|');const f=T.find(x=>x.y.name==yn&&x.t.name==tn);return f?{...f,how:'manual'}:{how:'missing'}}
+ if(p.diff){const dn=p.diff.toLowerCase().replace(/\.dds$/,'');const f=T.find(x=>x.t.name.toLowerCase()==dn);if(f)return{...f,how:'exact name'}}
+ const co=compOf(m.name);if(co){const re=new RegExp('^'+co.c+'_diff_'+co.n,'i');const c=T.filter(x=>re.test(x.t.name));const f=c.find(x=>/_a_/i.test(x.t.name))||c[0];if(f)return{...f,how:'guessed from file name'}}
+ return{how:'none'}}
+function visibleParts(){const r=[];models.forEach(m=>{if(!m.ok||!m.show)return;m.drawables.forEach((d,di)=>d.parts.forEach(p=>{if(!hidden.has(pkey(m,di,p)))r.push({m,di,p})}))});return r}
+function fit(intro){const vp=visibleParts();if(!vp.length)return;const mn=[1e9,1e9,1e9],mx=[-1e9,-1e9,-1e9];
+ for(const{p}of vp)for(let i=0;i<p.vc;i++)for(let k=0;k<3;k++){const x=p.pos[3*i+k];if(x<mn[k])mn[k]=x;if(x>mx[k])mx[k]=x}
+ const tt=[(mn[0]+mx[0])/2,(mn[1]+mx[1])/2,(mn[2]+mx[2])/2],td=Math.max(.3,Math.hypot(mx[0]-mn[0],mx[1]-mn[1],mx[2]-mn[2])*.75/Math.sin(.4)/1.6);
+ if(intro&&!RM.matches&&open){cam.t=tt;cam.dist=td*1.5;goTo({dist:td},1000,easeO);if(cvs)cvs.animate([{opacity:0},{opacity:1}],{duration:650,easing:'cubic-bezier(.16,1,.3,1)'})}else goTo({t:tt,dist:td},520,ease3)}
+function draw(){if(!open||!gl)return;const W=cvs.clientWidth,H=cvs.clientHeight,r=devicePixelRatio||1;
+ if(cvs.width!=Math.round(W*r)||cvs.height!=Math.round(H*r)){cvs.width=Math.round(W*r);cvs.height=Math.round(H*r)}
+ gl.viewport(0,0,cvs.width,cvs.height);const bg=$('#p3dBg').value;gl.clearColor(parseInt(bg.slice(1,3),16)/255,parseInt(bg.slice(3,5),16)/255,parseInt(bg.slice(5,7),16)/255,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
+ const e=eyePos(),V=lookAt(e,cam.t,[0,0,1]),P=persp(.8,W/H||1,Math.max(.01,cam.dist/100),cam.dist*20+50);
+ gl.useProgram(prog);gl.uniformMatrix4fv(U.mvp,false,mul(P,V));
+ const ly=$('#p3dLy').value*Math.PI/180,lp=$('#p3dLp').value*Math.PI/180,base=$('#p3dLcam').checked?cam.yaw:0;
+ const la=base+ly;gl.uniform3f(U.L,Math.sin(la)*Math.cos(lp),Math.cos(la)*Math.cos(lp),Math.sin(lp));
+ gl.uniform1f(U.amb,$('#p3dAmb').value/100);gl.uniform1f(U.key,$('#p3dKey').value/100);gl.uniform1f(U.unlit,$('#p3dUnlit').checked?1:0);
+ gl.uniform1f(U.mode,+$('#p3dMode').value);gl.uniform1f(U.cut,$('#p3dAlpha').checked?1:0);gl.uniform1i(U.tx,0);
+ const wire=$('#p3dWire').checked;let drawn=0;
+ for(const{m,di,p}of visibleParts()){const g=gpuPart(p),rs=resolve(m,di,p);let tx=null;if(rs.t)tx=glTex(rs.y,rs.t);
+  gl.activeTexture(gl.TEXTURE0);if(tx)gl.bindTexture(gl.TEXTURE_2D,tx);gl.uniform1f(U.hasTx,tx&&p.hasUv?1:0);gl.uniform1f(U.hi,hiOf(m,di,p));
+  gl.bindBuffer(gl.ARRAY_BUFFER,g.vb);gl.enableVertexAttribArray(A.p);gl.vertexAttribPointer(A.p,3,gl.FLOAT,false,32,0);
+  gl.enableVertexAttribArray(A.n);gl.vertexAttribPointer(A.n,3,gl.FLOAT,false,32,12);gl.enableVertexAttribArray(A.u);gl.vertexAttribPointer(A.u,2,gl.FLOAT,false,32,24);
+  gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,wire?g.wb:g.ib);gl.drawElements(wire?gl.LINES:gl.TRIANGLES,wire?g.wn:g.n,gl.UNSIGNED_SHORT,0);drawn++}
+ if(flashUntil>performance.now())dirty=1;
+ if(drawn&&hintOn){msg('');hintOn=false}else if(!drawn&&!$('#p3dMsg').textContent){msg('Nothing to show. Import YDD/YDR files and press “Load / refresh models”.');hintOn=true}}
+function loop(now){raf=0;if(!open)return;now=now||performance.now();const dt=Math.min(.05,Math.max(0,lastT?(now-lastT)/1000:.016));lastT=now;
+ if($('#p3dRot').checked){cam.yaw+=.72*dt;dirty=1}
+ if(tw){const k=Math.max(0,Math.min(1,(now-tw.t0)/tw.ms)),e=tw.fn(k),f=tw.f,T=tw.T;cam.yaw=f.yaw+(T.yaw-f.yaw)*e;cam.pitch=f.pitch+(T.pitch-f.pitch)*e;cam.dist=f.dist+(T.dist-f.dist)*e;for(let i=0;i<3;i++)cam.t[i]=f.t[i]+(T.t[i]-f.t[i])*e;if(k>=1)tw=null;dirty=1}
+ if(goalDist!=null){const k=RM.matches?1:1-Math.exp(-dt*14);cam.dist+=(goalDist-cam.dist)*k;if(Math.abs(goalDist-cam.dist)<goalDist*.0008){cam.dist=goalDist;goalDist=null}dirty=1}
+ if(!dragging&&(vel.y||vel.p)){cam.yaw+=vel.y*dt;cam.pitch=Math.max(-1.5,Math.min(1.5,cam.pitch+vel.p*dt));const d=Math.exp(-dt*4.5);vel.y*=d;vel.p*=d;if(Math.abs(vel.y)<.03&&Math.abs(vel.p)<.03)vel.y=vel.p=0;dirty=1}
+ if(dirty){dirty=0;try{draw()}catch(e){msg('Render error: '+e.message)}}raf=requestAnimationFrame(loop)}
+function kick(){if(open&&!raf)raf=requestAnimationFrame(loop);dirty=1}
+
+/* ---- UV island map for a YTD texture (from the loaded models): label per pixel, 0 = not used by any triangle ---- */
+let islVer=0;
+function islands(y,t){
+ const parts=[];models.forEach(m=>{if(!m.ok||!m.show)return;m.drawables.forEach((d,di)=>d.parts.forEach(p=>{if(!p.hasUv||hidden.has(pkey(m,di,p)))return;const r=resolve(m,di,p);if(r.t===t)parts.push(p)}))});
+ if(!parts.length)return null;
+ const sig=islVer+':'+parts.length+':'+t.w+'x'+t.h;if(t._isl&&t._isl.sig===sig)return t._isl;
+ const w=t.w,h=t.h,lab=new Int32Array(w*h),key=new Map(),par=[],tris=[];
+ const id=(u,v)=>{const k=Math.round(u*8192)+','+Math.round(v*8192);let i=key.get(k);if(i==null){i=par.length;par.push(i);key.set(k,i)}return i};
+ const find=a=>{while(par[a]!=a){par[a]=par[par[a]];a=par[a]}return a};
+ for(const p of parts)for(let k=0;k<p.idx.length;k+=3){const v=[0,1,2].map(q=>{const i=p.idx[k+q];return[p.uv[2*i],p.uv[2*i+1]]}),ids=v.map(c=>id(c[0],c[1]));
+  for(let q=1;q<3;q++){const a=find(ids[0]),b=find(ids[q]);if(a!=b)par[b]=a}tris.push({v,a:ids[0]})}
+ const rl=new Map();let nl=0;
+ for(const T of tris){const r=find(T.a);let L=rl.get(r);if(!L){L=++nl;rl.set(r,L)}
+  const[A,B,C]=T.v.map(c=>[c[0]*w,c[1]*h]),den=(B[1]-C[1])*(A[0]-C[0])+(C[0]-B[0])*(A[1]-C[1]);if(Math.abs(den)<1e-9)continue;
+  const x0=Math.max(0,Math.floor(Math.min(A[0],B[0],C[0])-1)),x1=Math.min(w-1,Math.ceil(Math.max(A[0],B[0],C[0])+1)),y0=Math.max(0,Math.floor(Math.min(A[1],B[1],C[1])-1)),y1=Math.min(h-1,Math.ceil(Math.max(A[1],B[1],C[1])+1));
+  for(let yy=y0;yy<=y1;yy++)for(let xx=x0;xx<=x1;xx++){const px=xx+.5,py=yy+.5,l1=((B[1]-C[1])*(px-C[0])+(C[0]-B[0])*(py-C[1]))/den,l2=((C[1]-A[1])*(px-C[0])+(A[0]-C[0])*(py-C[1]))/den,l3=1-l1-l2;
+   if(l1>=-0.03&&l2>=-0.03&&l3>=-0.03)lab[yy*w+xx]=L}}
+ return t._isl={sig,w,h,lab,count:nl}}
+/* ---- UI ---- */
+const esc2=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function refreshModels(){const h=[];models.forEach((m,k)=>{h.push(`<div class="p3m"><label><input type="checkbox" data-mk="${esc2(k)}" ${m.show?'checked':''} ${m.ok?'':'disabled'}> <b>${esc2(m.name)}</b></label>${m.ok?`<small class="p3o">${m.drawables.length} drawable(s), ${m.drawables.reduce((a,d)=>a+d.parts.reduce((b,p)=>b+p.idx.length/3,0),0)} triangles</small>`:`<small class="p3e">NOT LOADED: ${esc2(m.err)}</small>`}</div>`)});
+ $('#p3dModels').innerHTML=h.join('')||'<span style="color:var(--m)">No YDD/YDR imported yet.</span>'}
+function refreshMats(){islVer++;const T=allTex(),h=[];
+ models.forEach((m,k)=>{if(!m.ok||!m.show)return;m.drawables.forEach((d,di)=>d.parts.forEach(p=>{const key=pkey(m,di,p),rs=resolve(m,di,p),a=assign[key]||'auto';
+  h.push(`<div class="p3m"><label><input type="checkbox" data-ph="${esc2(key)}" ${hidden.has(key)?'':'checked'}> ${esc2(m.name)} › ${esc2(d.label)} › m${p.model}g${p.geo}</label>
+  <small>wants: ${esc2(p.diff||'(no texture name)')} · using: ${rs.t?esc2(rs.y.name+' › '+rs.t.name)+' ('+rs.how+')':'<span class="p3e">none ('+rs.how+')</span>'}${p.hasUv?'':' · <span class="p3e">no UVs</span>'}</small>
+  <select data-pa="${esc2(key)}"><option value="auto" ${a=='auto'?'selected':''}>Auto</option><option value="none" ${a=='none'?'selected':''}>No texture</option>${T.map(x=>{const v=x.y.name+'|'+x.t.name;return`<option value="${esc2(v)}" ${a==v?'selected':''}>${esc2(x.y.name)} › ${esc2(x.t.name)}</option>`}).join('')}</select></div>`)}))});
+ $('#p3dMats').innerHTML=h.join('')||'<span style="color:var(--m)">No models shown.</span>'}
+function showLog(){const l=['Build: '+BUILD,'Parser: '+PARSER_VERSION];models.forEach(m=>{l.push(...(m.log||[]));if(!m.ok)l.push('ERROR '+m.name+': '+m.err)});$('#p3dLog').textContent=l.join('\n')}
+async function loadAll(){if(!initGL())return;msg('');let first=!models.size;
+ const keep=new Set();
+ for(const f of peds.mod){const k=f.name+'|'+f.size;keep.add(k);if(models.has(k)||!f.file)continue;
+  const m={name:f.name,ok:false,show:true,log:[]};models.set(k,m);
+  try{const r=await parseResource(await f.file.arrayBuffer(),f.name);m.ok=true;m.drawables=r.drawables;m.log=r.log}
+  catch(e){m.err=e.message;m.log=[...(e.log||[]),'ERROR: '+e.message]}}
+ for(const k of[...models.keys()])if(!keep.has(k))models.delete(k);
+ refreshModels();refreshMats();showLog();afterLoad();
+ const bad=[...models.values()].filter(m=>!m.ok);if(bad.length)msg(bad.map(m=>`✖ ${m.name}: ${m.err}`).join('\n'));
+ if(![...models.values()].some(m=>m.ok)&&!bad.length)msg('No YDD/YDR files imported. Use “Import FiveM Ped”.');
+ if(first||!cam.fitted){fit(true);cam.fitted=visibleParts().length>0}kick()}
+const views={front:[0,.12],back:[Math.PI,.12],left:[-Math.PI/2,.12],right:[Math.PI/2,.12],top:[0,1.5]};
+function setView(n){goTo({yaw:views[n][0],pitch:views[n][1]},560)}
+function onEdit(){if(!open)return;if(typeof cur!=='undefined'&&cur&&orig)invalidate(cur.y,cur.t);else if(orig)invalidate(liveY,liveT);else kick()}
+let tmr=0;function onList(){if(!open)return;clearTimeout(tmr);tmr=setTimeout(()=>{invalidate();refreshMats();renderStrip();renderSel()},120)}
+/* ===================== [APPLY TEXTURES] pick a part · drag & drop · compare ===================== */
+const MIME='application/x-fts-texture',FLASH=900,IMG_EXT=['png','jpg','jpeg','bmp','dds','tga'];
+const ab={};                                   // item -> {prev,now}: the last change (used by Compare)
+let selKey=null,selKeys=new Set(),hoverKeys=null,flashUntil=0,dragVal=null,hintDone=false,hot=false,_keep=null,flT=0;
+const valOf=x=>x.y.name+'|'+x.t.name;
+const describe=v=>v=='auto'?'the automatic texture':v=='none'?'no texture':v.split('|').slice(1).join('|');
+const partsAll=()=>{const r=[];models.forEach(m=>{if(m.ok)m.drawables.forEach((d,di)=>d.parts.forEach(p=>r.push({m,di,p})))});return r};
+const hk=h=>pkey(h.m,h.di,h.p);
+const gk=(m,di,p)=>`${m.name}|${di}|${(p.diff||'#'+p.shader).toLowerCase()}`;   // "item" = parts of one drawable that want the same texture
+const groupHits=h=>{const g=gk(h.m,h.di,h.p);return partsAll().filter(x=>gk(x.m,x.di,x.p)==g)};
+const wholeOn=()=>$('#p3dWhole').checked;
+const scopeHits=h=>wholeOn()?groupHits(h):[h];
+const findPart=key=>partsAll().find(x=>hk(x)==key)||null;
+const getSelHit=()=>selKey?findPart(selKey):null;
+const resolveVal=h=>{const rs=resolve(h.m,h.di,h.p);return rs.t?valOf(rs):null};
+const bodyName=m=>{const c=compOf(m.name);if(!c)return m.name.replace(/\.[^.]+$/,'');
+ return(/(^|[_^])p[_^]/i.test(m.name)?'Prop · ':'')+(COMP[c.c]||c.c)+' '+c.n};
+function flash(t){const e=$('#p3dFlash');e.textContent=t;e.classList.add('show');clearTimeout(flT);flT=setTimeout(()=>e.classList.remove('show'),2600)}
+function hintText(){$('#p3dHint').textContent=(!hintDone&&partsAll().length)?'Drag a texture from below onto the model · click a part to select it · drag = rotate':''}
+function hintGone(){hintDone=true;hintText()}
+function hiOf(m,di,p){const k=pkey(m,di,p);
+ if(hoverKeys)return hoverKeys.has(k)?.4:0;
+ if(selKeys.has(k)){const r=flashUntil-performance.now();if(r>0)return .4*r/FLASH;return((_keep||(_keep=$('#p3dKeep'))).checked)?.2:0}
+ return 0}
+
+/* ---- picking: ray from the camera against the real triangles ---- */
+function rayAt(ev){const r=cvs.getBoundingClientRect(),nx=(ev.clientX-r.left)/r.width*2-1,ny=1-(ev.clientY-r.top)/r.height*2;
+ const e=eyePos(),f=nor(sub(cam.t,e)),s=nor(cross(f,[0,0,1])),w=cross(s,f),k=Math.tan(.4),a=r.width/r.height||1;
+ return{o:e,d:nor([0,1,2].map(i=>f[i]+s[i]*nx*k*a+w[i]*ny*k))}}
+const bbOf=p=>{if(p.bb)return p.bb;const b=[1e30,1e30,1e30,-1e30,-1e30,-1e30];
+ for(let i=0;i<p.vc;i++)for(let k=0;k<3;k++){const v=p.pos[3*i+k];if(v<b[k])b[k]=v;if(v>b[k+3])b[k+3]=v}return p.bb=b};
+const hitBox=(R,b)=>{let t0=0,t1=1e30;for(let k=0;k<3;k++){const o=R.o[k],d=R.d[k];
+ if(Math.abs(d)<1e-12){if(o<b[k]||o>b[k+3])return false}else{let a=(b[k]-o)/d,c=(b[k+3]-o)/d;if(a>c){const x=a;a=c;c=x}if(a>t0)t0=a;if(c<t1)t1=c;if(t0>t1)return false}}return true};
+function pickAt(ev){const R=rayAt(ev),[ox,oy,oz]=R.o,[dx,dy,dz]=R.d;let best=null,bt=1e30;
+ for(const h of visibleParts()){const p=h.p;if(!hitBox(R,bbOf(p)))continue;const P=p.pos,I=p.idx;
+  for(let t=0;t<I.length;t+=3){const a=3*I[t],b=3*I[t+1],c=3*I[t+2];
+   const e1x=P[b]-P[a],e1y=P[b+1]-P[a+1],e1z=P[b+2]-P[a+2],e2x=P[c]-P[a],e2y=P[c+1]-P[a+1],e2z=P[c+2]-P[a+2];
+   const px=dy*e2z-dz*e2y,py=dz*e2x-dx*e2z,pz=dx*e2y-dy*e2x,det=e1x*px+e1y*py+e1z*pz;if(det>-1e-12&&det<1e-12)continue;
+   const iv=1/det,tx=ox-P[a],ty=oy-P[a+1],tz=oz-P[a+2],u=(tx*px+ty*py+tz*pz)*iv;if(u<0||u>1)continue;
+   const qx=ty*e1z-tz*e1y,qy=tz*e1x-tx*e1z,qz=tx*e1y-ty*e1x,v=(dx*qx+dy*qy+dz*qz)*iv;if(v<0||u+v>1)continue;
+   const tt=(e2x*qx+e2y*qy+e2z*qz)*iv;if(tt>1e-6&&tt<bt){bt=tt;best=h}}}
+ return best}
+
+/* ---- selection ---- */
+function refreshSelKeys(){const h=getSelHit();selKeys=new Set(h?scopeHits(h).map(hk):[])}
+function setSel(h,fl=true){selKey=h?hk(h):null;refreshSelKeys();flashUntil=(h&&fl)?performance.now()+FLASH:0;renderSel();renderStrip();kick()}
+function afterLoad(){if(selKey&&!getSelHit())selKey=null;
+ if(!selKey){const g=new Map();partsAll().forEach(h=>{const k=gk(h.m,h.di,h.p);if(!g.has(k))g.set(k,h)});if(g.size==1)selKey=hk([...g.values()][0])}   // a single item is selected for you
+ refreshSelKeys();flashUntil=0;renderSel();renderStrip();hintText()}
+
+/* ---- apply / compare / cycle ---- */
+function afterChange(){refreshMats();renderSel();renderStrip();kick()}
+function setVal(h,val){for(const x of scopeHits(h))assign[hk(x)]=val}
+function applyVal(h,val){const hs=scopeHits(h),sel=getSelHit();
+ if(!sel||gk(sel.m,sel.di,sel.p)!=gk(h.m,h.di,h.p))setSel(h,true);else refreshSelKeys();
+ if(hs.every(x=>(assign[hk(x)]||'auto')==val)){flash(`${bodyName(h.m)} already uses ${describe(val)}`);return}
+ snapFade(280);const prev=assign[hk(h)]||'auto';setVal(h,val);ab[gk(h.m,h.di,h.p)]={prev,now:val};hintGone();afterChange();
+ flash(`✔ ${describe(val)} → ${bodyName(h.m)}${hs.length>1?` (${hs.length} parts)`:''}`)}
+function compare(){const h=getSelHit();if(!h)return flash('Click a part of the model first');
+ const a=ab[gk(h.m,h.di,h.p)];if(!a)return flash('Apply a texture first – ⇄ then flips between before and after');
+ const now=assign[hk(h)]||'auto',tgt=now==a.now?a.prev:a.now;snapFade(280);setVal(h,tgt);afterChange();
+ flash(`${tgt==a.now?'After':'Before'}: ${describe(tgt)}`)}
+function candidates(h){const T=allTex(),c=compOf(h.m.name),own=x=>x.y!==loose&&x.y!==liveY;let L=[];
+ if(c){const re=new RegExp('(^|_)'+c.c+'_diff','i');L=T.filter(x=>own(x)&&re.test(x.t.name))}
+ if(!L.length)L=T.filter(x=>own(x)&&/diff/i.test(x.t.name));
+ if(!L.length)L=T.filter(own);
+ return L.concat(T.filter(x=>!own(x)))}
+function cycle(dir){const h=getSelHit();if(!h)return flash('Click a part of the model first');
+ const L=candidates(h).map(valOf);if(!L.length)return flash('No textures yet – import a YTD or add an image');
+ let i=L.indexOf(resolveVal(h));i=i<0?(dir>0?0:L.length-1):(i+dir+L.length)%L.length;applyVal(h,L[i])}
+
+/* ---- added images (PNG / JPG / DDS / TGA) ---- */
+async function addLoose(f){const x=f.name.split('.').pop().toLowerCase();let img;
+ if(x=='dds')img=decodeDDS(await f.arrayBuffer());else if(x=='tga')img=decodeTGA(await f.arrayBuffer());
+ else img=toData(await createImageBitmap(f,{premultiplyAlpha:'none'}));
+ const base=f.name.replace(/\.[^.]+$/,'');let name=base,n=2;while(loose.tex.some(t=>t.name==name))name=`${base} (${n++})`;
+ const t={name,w:img.width,h:img.height,k:'loose',fmt:x.toUpperCase(),img,th:thumb(img)};loose.tex.push(t);return t}
+async function addFiles(fs,h){let last=null;
+ for(const f of fs){try{last=await addLoose(f)}catch(er){flash(`Could not read ${f.name}: ${er.message}`)}}
+ if(!last)return;renderStrip();if(h)applyVal(h,valOf({y:loose,t:last}));else flash(`Added ${last.name} – now drag it onto the model`)}
+function removeLoose(name){const i=loose.tex.findIndex(t=>t.name==name);if(i<0)return;const v=loose.name+'|'+name;loose.tex.splice(i,1);
+ for(const k of Object.keys(assign))if(assign[k]==v)assign[k]='auto';for(const k of Object.keys(ab))delete ab[k];
+ const c=texCache.get(tkey(loose,{name}));if(c){gl.deleteTexture(c.tex);texCache.delete(tkey(loose,{name}))}
+ afterChange();flash(`Removed ${name}`)}
+
+/* ---- UI: selection bar + texture strip ---- */
+function renderSel(){const h=getSelHit(),el=$('#p3dSelTxt');
+ for(const id of['Prev','Next','Cmp','Auto'])$('#p3d'+id).disabled=!h;
+ if(!h){el.innerHTML=`<b>Nothing selected</b><br><small>${partsAll().length?'Click a part of the model, or drag a texture onto it':'Import a ped, then press “Load / refresh models”'}</small>`;return}
+ const n=groupHits(h).length,rs=resolve(h.m,h.di,h.p);
+ el.innerHTML=`<b>${esc2(bodyName(h.m))}</b>${n>1?` <small>· ${n} parts share this texture</small>`:''}<br><small>Using <b>${rs.t?esc2(rs.t.name):'no texture'}</b>${rs.how=='exact name'||rs.how=='manual'?'':` (${esc2(rs.how)})`}</small>`}
+const thumbOf=x=>{const t=x.t;if(t.live&&orig&&t.thFor!==orig){t.th=thumb(orig);t.thFor=orig}return t.th||''};
+function renderStrip(){const T=allTex(),h=getSelHit(),use=h?resolveVal(h):null,sug=h?new Set(candidates(h).map(valOf)):null,dimOn=sug&&T.some(x=>sug.has(valOf(x)))&&T.some(x=>!sug.has(valOf(x)));
+ let html='<div class="p3t add" title="Add PNG / JPG / DDS / TGA images to try on the model – or just drop files onto the model"><b>＋</b>Add image</div>',last=null;
+ if(!T.length)html+='<div class="p3empty">No textures yet.<br>Import a ped (YTD) or add an image to try it on the model.</div>';
+ for(const x of T){if(x.y!==last){last=x.y;html+=`<div class="p3gh">${esc2(x.y.name)}</div>`}
+  const v=valOf(x),t=x.t,ed=(cur&&cur.t===t)||t.live,th=thumbOf(x);
+  html+=`<div class="p3t${use==v?' use':''}${dimOn&&!sug.has(v)?' dim':''}" draggable="true" data-v="${esc2(v)}" title="${esc2(t.name)} · ${t.w}×${t.h}${ed?' · open in the editor – edits appear on the model instantly':''}\nClick = apply to the selected part · drag onto the model">`
+   +(ed?'<i class="bd">✎ live</i>':'')+(x.y===loose?`<b class="x" data-rm="${esc2(t.name)}" title="Remove this image">×</b>`:'')
+   +(th?`<img draggable="false" src="${th}">`:'<div class="ph">🖼</div>')+`<span>${esc2(t.name)}</span></div>`}
+ const st=$('#p3dStrip'),keep=st.scrollLeft;morphInto(st,html);st.scrollLeft=keep;
+ const u=st.querySelector('.p3t.use');if(u){const ur=u.getBoundingClientRect(),sr=st.getBoundingClientRect();if(ur.left<sr.left||ur.right>sr.right)st.scrollBy({left:ur.left-sr.left-40,behavior:'smooth'})}}
+
+/* ---- drag & drop highlight ---- */
+function hover(ev){const h=pickAt(ev),L=$('#p3dDrop'),r=$('#p3dView').getBoundingClientRect();
+ hoverKeys=h?new Set(scopeHits(h).map(hk)):null;
+ L.textContent=h?(dragVal?`Apply ${describe(dragVal)} to ${bodyName(h.m)}`:`Drop to try this image on ${bodyName(h.m)}`):'Drop it onto the model';
+ L.style.display='block';L.style.left=(ev.clientX-r.left)+'px';L.style.top=(ev.clientY-r.top)+'px';kick()}
+function clearHover(){hoverKeys=null;$('#p3dDrop').style.display='none';$('#p3dView').classList.remove('dz');kick()}
+
+function wire2(){
+ const view=$('#p3dView');
+ /* click a part to select it (a click, not a rotate/pan drag) */
+ let down=null;
+ cvs.addEventListener('pointerdown',e=>{down={x:e.clientX,y:e.clientY,pan:e.button!=0||e.shiftKey}});
+ cvs.addEventListener('pointerup',e=>{if(!down)return;const mv=Math.hypot(e.clientX-down.x,e.clientY-down.y),pan=down.pan;down=null;if(mv>4||pan)return;const h=pickAt(e);if(h){hintGone();setSel(h,true)}});
+ /* drop textures (from the strip or the texture list) or image files onto the model */
+ cvs.addEventListener('dragover',e=>{const ty=[...e.dataTransfer.types];if(!ty.includes(MIME)&&!ty.includes('Files'))return;e.preventDefault();e.dataTransfer.dropEffect='copy';view.classList.add('dz');hover(e)});
+ cvs.addEventListener('dragleave',clearHover);
+ cvs.addEventListener('drop',e=>{const dt=e.dataTransfer,v=dt.getData(MIME),fs=[...dt.files],h=pickAt(e);clearHover();
+  if(v){e.preventDefault();e.stopPropagation();if(!h)return flash('Drop the texture onto the model');applyVal(h,v);return}
+  if(fs.length&&fs.every(f=>IMG_EXT.includes(f.name.split('.').pop().toLowerCase()))){e.preventDefault();e.stopPropagation();addFiles(fs,h)}});   // YTD / YDD / project files still bubble to the normal importer
+ /* texture strip */
+ const st=$('#p3dStrip');
+ st.addEventListener('click',e=>{const rm=e.target.closest('[data-rm]');if(rm)return removeLoose(rm.dataset.rm);
+  if(e.target.closest('.add'))return $('#p3dFile').click();
+  const t=e.target.closest('.p3t[data-v]');if(!t)return;const h=getSelHit();
+  if(!h)return flash('Click a part of the model first – or drag this texture onto it');applyVal(h,t.dataset.v)});
+ st.addEventListener('dragstart',e=>{const t=e.target.closest&&e.target.closest('.p3t[data-v]');if(!t){e.preventDefault();return}
+  dragVal=t.dataset.v;e.dataTransfer.setData(MIME,dragVal);e.dataTransfer.setData('text/plain',describe(dragVal));e.dataTransfer.effectAllowed='copy'});
+ st.addEventListener('dragend',()=>{dragVal=null;clearHover()});
+ /* the main texture list can be dragged onto the model as well */
+ const ped=$('#ped');
+ ped.addEventListener('dragstart',e=>{const r=e.target.closest&&e.target.closest('.tx[data-y]');if(!r)return;const y=peds.ytd[r.dataset.y],t=y&&y.tex[r.dataset.t];
+  if(!t||!t.k){e.preventDefault();return}dragVal=y.name+'|'+t.name;e.dataTransfer.setData(MIME,dragVal);e.dataTransfer.setData('text/plain',t.name);e.dataTransfer.effectAllowed='copy'});
+ ped.addEventListener('dragend',()=>{dragVal=null;clearHover()});
+ $('#p3dFile').onchange=async e=>{const fs=[...e.target.files];e.target.value='';await addFiles(fs,getSelHit())};
+ /* buttons + options */
+ $('#p3dPrev').onclick=()=>cycle(-1);$('#p3dNext').onclick=()=>cycle(1);$('#p3dCmp').onclick=compare;
+ $('#p3dAuto').onclick=()=>{const h=getSelHit();if(h)applyVal(h,'auto')};
+ $('#p3dWhole').addEventListener('change',()=>{refreshSelKeys();flashUntil=performance.now()+FLASH;renderSel();kick()});
+ $('#p3dKeep').addEventListener('input',kick);
+ $('#p3dOrig').addEventListener('input',()=>{showOrig=$('#p3dOrig').checked;invalidate();flash(showOrig?'Showing the original textures (without your edits)':'Showing your edits')});
+ /* keyboard: C = compare, [ ] = previous / next texture (only while you are working in the 3D panel) */
+ addEventListener('pointerdown',e=>{hot=!!(e.target.closest&&e.target.closest('#p3d'))},true);
+ addEventListener('keydown',e=>{if(!open||!hot||e.ctrlKey||e.metaKey||e.altKey)return;
+  if(/INPUT|SELECT|TEXTAREA/.test(e.target.tagName)&&e.target.type!='checkbox'&&e.target.type!='range')return;
+  const k=e.key.toLowerCase();if(k=='c')compare();else if(k=='[')cycle(-1);else if(k==']')cycle(1)});
+ renderSel();renderStrip()}
+
+function wire(){
+ $('#bPv').onclick=()=>{open=true;$('#p3d').classList.add('on');if(initGL()){loadAll()}};
+ $('#p3dX').onclick=()=>{open=false;$('#p3d').classList.remove('on');if(document.fullscreenElement)document.exitFullscreen()};
+ $('#p3dLoad').onclick=loadAll;$('#p3dFit').onclick=()=>{fit();kick()};
+ $('#p3dFs').onclick=()=>{const e=$('#p3d');if(document.fullscreenElement)document.exitFullscreen();else e.requestFullscreen&&e.requestFullscreen().catch(x=>msg('Fullscreen blocked: '+x.message))};
+ document.addEventListener('fullscreenchange',()=>setTimeout(kick,50));
+ document.querySelectorAll('#p3d [data-v]').forEach(b=>b.onclick=()=>setView(b.dataset.v));
+ for(const id of['Mode','Wire','Alpha','Bg','Unlit','Lcam','Amb','Key','Ly','Lp','Rot'])$('#p3d'+id).addEventListener('input',kick);
+ for(const id of['Mode','Wire','Alpha','Unlit','Orig'])$('#p3d'+id).addEventListener('input',()=>snapFade(300));
+ $('#p3dModels').onchange=e=>{const k=e.target.dataset.mk;if(k==null)return;models.get(k).show=e.target.checked;refreshMats();kick()};
+ $('#p3dMats').onchange=e=>{const t=e.target;if(t.dataset.ph!=null){t.checked?hidden.delete(t.dataset.ph):hidden.add(t.dataset.ph)}else if(t.dataset.pa!=null){assign[t.dataset.pa]=t.value;refreshMats()}kick()};
+ let drag=null;cvs=$('#p3dGl');
+ cvs.addEventListener('pointerdown',e=>{drag={x:e.clientX,y:e.clientY,pan:e.button==2||e.shiftKey||e.button==1,t:e.timeStamp};tw=null;goalDist=null;vel.y=vel.p=0;dragging=true;cvs.setPointerCapture(e.pointerId)});
+ cvs.addEventListener('pointermove',e=>{if(!drag)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;drag.x=e.clientX;drag.y=e.clientY;
+  if(drag.pan){const s=cam.dist*.0016,c=Math.cos(cam.yaw),n=Math.sin(cam.yaw);cam.t[0]-=dx*s*c;cam.t[1]+=dx*s*n;cam.t[2]+=dy*s}
+  else{cam.yaw-=dx*.008;cam.pitch=Math.max(-1.5,Math.min(1.5,cam.pitch+dy*.008));const dtm=Math.max(.008,(e.timeStamp-drag.t)/1000);drag.t=e.timeStamp;vel.y=vel.y*.55+Math.max(-14,Math.min(14,-dx*.008/dtm))*.45;vel.p=vel.p*.55+Math.max(-14,Math.min(14,dy*.008/dtm))*.45}dirty=1});
+ cvs.addEventListener('pointerup',e=>{if(!drag||drag.pan||e.timeStamp-drag.t>80)vel.y=vel.p=0;drag=null;dragging=false;kick()});cvs.addEventListener('pointercancel',()=>{drag=null;dragging=false;vel.y=vel.p=0});cvs.addEventListener('contextmenu',e=>e.preventDefault());
+ cvs.addEventListener('wheel',e=>{e.preventDefault();tw=null;goalDist=Math.max(.05,(goalDist==null?cam.dist:goalDist)*Math.exp(e.deltaY*.0012));kick()},{passive:false});
+ cvs.addEventListener('dblclick',()=>{fit();kick()});
+ new ResizeObserver(kick).observe($('#p3dView'));
+ /* live sync with the 2D editor */
+ const r0=window.render,rp0=window.renderPed;
+ window.render=function(){const x=r0.apply(this,arguments);onEdit();return x};
+ window.renderPed=function(){const x=rp0.apply(this,arguments);onList();return x}}
+wire();wire2();showLog();
+return{BUILD,PARSER_VERSION,ui:{pickAt,setSel,applyVal,compare,cycle,addLoose,getSelHit,partsAll,candidates,hk,renderStrip,loose},islands,parse:parseResource,models,assign,loadAll,setView,cam,resolve,visibleParts,invalidate,get gl(){return gl},FormatError,joaat};
+})();
+</script><script>
+/* Loading indicator: wraps the long-running file functions only; their behaviour and results are unchanged. */
+(function(){let n=0;const bar=document.getElementById('busy');
+ const busy=on=>{n=Math.max(0,n+(on?1:-1));bar.classList.toggle('on',n>0)};
+ for(const name of['parseYTD','exportYTD']){const f=window[name];if(typeof f!=='function')continue;
+  window[name]=async function(...a){busy(1);try{return await f.apply(this,a)}finally{busy(0)}}}})();
+</script>
+<script>
+(function(){const q=x=>document.querySelector(x),h=q('#home'),sn=q('#snow');
+for(let i=0;i<48;i++){const e=document.createElement('i');e.style.cssText='left:'+Math.random()*100+'%;--s:'+(2+Math.random()*4)+'px;--d:'+(9+Math.random()*12)+'s;--dl:-'+Math.random()*20+'s;--x:'+(Math.random()-.5)*90+'px;opacity:'+(.3+Math.random()*.6);sn.appendChild(e)}
+q('#enter').onclick=()=>leaveHome();
+
+const p3=q('#p3d');new MutationObserver(()=>document.body.classList.toggle('v3',p3.classList.contains('on'))).observe(p3,{attributes:true,attributeFilter:['class']});
+q('#p3dX').title='Back to the texture editor';
+let auto=false;new MutationObserver(()=>{if(!auto&&q('#ped').children.length&&!p3.classList.contains('on')){auto=true;q('#bPv').click()}}).observe(q('#ped'),{childList:true});
+})();
+</script><script>
+(function(){
+const q=s=>document.querySelector(s),qa=s=>[...document.querySelectorAll(s)],B=document.body,p3=q('#p3d');
+const KD={ydd:'Drawables',ydr:'Models',ytd:'Textures',ymt:'Metadata',oth:'Other files'},KO=Object.keys(KD);
+const ext=f=>f.name.split('.').pop().toLowerCase();
+const kindOf=n=>{const e=n.split('.').pop().toLowerCase();return['ydd','ytd','ydr'].includes(e)?e:['ymt','meta','ymf','xml'].includes(e)?'ymt':'oth'};
+const splitN=n=>{const i=n.lastIndexOf('.');return i>0?[n.slice(0,i),n.slice(i)]:[n,'']};
+const fmt=b=>b<1024?b+' B':b<1048576?(b/1024).toFixed(0)+' KB':(b/1048576).toFixed(1)+' MB';
+const recs=[],hist=[];let seq=0,P=null,raf=0;
+const svg=i=>`<svg class="ic" aria-hidden="true"><use href="#${i}"/></svg>`;
+q('svg defs').insertAdjacentHTML('beforeend','<symbol id="i-files" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></symbol><symbol id="i-ren" viewBox="0 0 24 24"><path d="M4 7V5h16v2M9 19h6M12 5v14"/></symbol><symbol id="i-bang" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7.5v5.5M12 16.5h.01"/></symbol><symbol id="i-chk" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/></symbol><symbol id="i-arr" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 12h8M13 8l4 4-4 4"/></symbol>');
+
+/* ---------- views + right-hand panels ---------- */
+B.insertAdjacentHTML('beforeend',`<input type="file" id="anyF" multiple hidden><input type="file" id="anyD" webkitdirectory multiple hidden>
+<section class="view" id="vFiles"><div class="vh"><h3>Files</h3><input type="text" id="flQ" placeholder="Search files…" aria-label="Search files"></div>
+<div class="dzone" id="flDz"><b>DROP PED FILES HERE</b><p>Drag &amp; drop .ydd, .ytd, .ydr, .ymt, .meta and any other files</p><div class="row"><button id="flDir">Folders</button><button id="flFil">Files</button></div></div>
+<div class="tbl" id="flList"></div></section>
+<section class="view" id="vRen"><div class="vh"><h3>Renamer</h3><input type="text" id="rnQ" placeholder="Filter list…" aria-label="Filter list"><button id="rnAddF">Add files</button><button id="rnAddD">Add folder</button></div>
+<div class="tbl" id="rnList"></div>
+<div class="act"><span id="rnSum"></span><button id="rnUndo" title="Undo the last rename (Ctrl+Z)">${svg('i-undo')} Undo</button><button id="rnRestore" title="Set every file back to its original name (undoable)">Restore originals</button><button id="rnExp" title="Copy the selected files with their new names into a folder. Originals are never modified">${svg('i-export')} Export…</button><button class="pri" id="rnApply">Apply rename</button></div></section>`);
+const R=q('aside.r'),L=q('aside.l');
+R.insertAdjacentHTML('beforeend',`<div id="rFiles"><h2>Project Details</h2><div class="stats" id="fsStats"></div><button class="pri" id="fsRen">${svg('i-ren')} Open Renamer</button><button id="fsEd">${svg('i-pen')} Open Editor</button><p class="note">Textures, models and metadata dropped here are listed on the left. Textures stay available in the Editor and 3D preview.</p></div>
+<div id="rRen"><h2>Rename Rules</h2>
+<label class="fl">Apply to<select id="rnScope"></select></label>
+<h2>Find &amp; Replace</h2><label class="fl">Find<input type="text" id="rnFind" placeholder="word or characters" spellcheck="false"></label><label class="fl">Replace with<input type="text" id="rnRep" spellcheck="false"></label>
+<label><input type="checkbox" id="rnCs"> Match case</label><label><input type="checkbox" id="rnRx"> Regular expression</label>
+<h2>Prefix &amp; Suffix</h2><div class="row"><input type="text" id="rnPre" placeholder="Prefix" aria-label="Prefix" spellcheck="false"><input type="text" id="rnSuf" placeholder="Suffix" aria-label="Suffix" title="Added before the extension" spellcheck="false"></div>
+<h2>Pattern</h2><input type="text" id="rnPat" value="{name}" spellcheck="false" aria-label="Naming pattern"><p class="note">Tokens: {name} {n} {type}. The extension is always kept.</p>
+<label class="fl">Letter case<select id="rnCase"><option value="k">Keep as is</option><option value="l">lowercase</option><option value="u">UPPERCASE</option></select></label>
+<h2>Numbering</h2><label><input type="checkbox" id="rnNum"> Number files in sequence</label>
+<div class="row"><label class="fl">Start<input type="number" id="rnSt" value="1"></label><label class="fl">Step<input type="number" id="rnSp" value="1" min="1"></label><label class="fl">Digits<input type="number" id="rnPd" value="2" min="0" max="8"></label></div>
+<div class="row"><label class="fl">Position<select id="rnPos"><option value="e">After name</option><option value="s">Before name</option></select></label><label class="fl">Separator<input type="text" id="rnSep" value="_" spellcheck="false"></label></div>
+<button id="rnReset">Reset rules</button></div>`);
+
+/* ---------- rename engine ---------- */
+const sorted=()=>recs.slice().sort((a,b)=>KO.indexOf(a.kind)-KO.indexOf(b.kind)||a.name.localeCompare(b.name,undefined,{numeric:true}));
+const g=id=>q('#'+id);
+function plan(){const sc=g('rnScope').value||'sel',f=g('rnFind').value,rep=g('rnRep').value,cs=g('rnCs').checked,px=g('rnRx').checked,pre=g('rnPre').value,suf=g('rnSuf').value,pat=g('rnPat').value||'{name}',cas=g('rnCase').value,num=g('rnNum').checked,sp=+g('rnSp').value||1,pd=Math.max(0,Math.min(8,+g('rnPd').value||0)),pos=g('rnPos').value,sep=g('rnSep').value;
+ let n=+g('rnSt').value||0,rx=null,err='';if(f)try{rx=new RegExp(px?f:f.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'),cs?'g':'gi')}catch(e){err='Invalid expression: '+e.message}
+ const ts=new Set(recs.filter(r=>sc=='sel'?r.sel:sc=='all'||r.kind==sc)),out=new Map(),hasN=/\{n\}/i.test(pat);
+ for(const r of sorted()){if(!ts.has(r))continue;let[b,e]=splitN(r.name);if(rx)b=b.replace(rx,rep);
+  if(cas=='l')b=b.toLowerCase();else if(cas=='u')b=b.toUpperCase();
+  const ns=String(n).padStart(pd,'0'),b0=b;b=pat.replace(/\{name\}/gi,()=>b0).replace(/\{type\}/gi,r.kind).replace(/\{n\}/gi,ns);
+  b=pre+b+suf;if(num&&!hasN)b=pos=='s'?ns+sep+b:b+sep+ns;n+=sp;
+  b=b.replace(/[<>:"\/\\|?*\x00-\x1f]/g,'').replace(/^\s+|[.\s]+$/g,'');out.set(r,{to:b?b+e:'',bad:!b})}
+ const cnt=new Map();for(const r of recs){const k=(out.has(r)?out.get(r).to:r.name).toLowerCase();cnt.set(k,(cnt.get(k)||0)+1)}
+ for(const[r,o]of out){o.dup=!o.bad&&cnt.get(o.to.toLowerCase())>1;o.chg=!o.bad&&o.to!==r.name}
+ return{out,err,n:ts.size}}
+
+/* ---------- lists ---------- */
+function rowHTML(r,o,ren,i){const st=o?(o.bad||o.dup?'bad':o.chg?'chg':''):'',nm=o&&o.chg?o.to:o&&o.bad?'(invalid name)':r.name,ic=st=='bad'?'i-bang':st=='chg'?'i-arr':'i-chk',
+ was=o&&o.chg?r.name:r.name!==r.orig?r.orig:'';
+ return`<div class="rw ${st}${ren&&!r.sel?' off':''}" data-id="${r.id}"><span>${ren?`<input type="checkbox" class="rk" aria-label="Select" ${r.sel?'checked':''}>`:''}</span><span class="ix">${String(i).padStart(2,'0')}</span><span class="st" title="${st=='bad'?(o.dup?'Name already used by another file':'Empty or invalid name'):st=='chg'?'Will be renamed':'Unchanged'}">${svg(ic)}</span><b title="${esc(nm)}">${esc(nm)}</b><span class="or" title="${esc(was)}">${was?'← '+esc(was):''}</span><span class="bdg">${r.kind.toUpperCase()}</span><span class="sz">${fmt(r.size)}</span></div>`}
+function listHTML(ren,qs){const rows=sorted().filter(r=>!qs||r.name.toLowerCase().includes(qs)||r.orig.toLowerCase().includes(qs));
+ let h=`<div class="th"><span>${ren?`<input type="checkbox" class="ra" aria-label="Select all" ${rows.length&&rows.every(r=>r.sel)?'checked':''}>`:''}</span><span>#</span><span></span><span>${ren?'New name':'Name'}</span><span>${ren?'Current':'Original'}</span><span>Type</span><span style="text-align:right">Size</span></div>`;
+ if(!rows.length)return h+`<div class="emp">${recs.length?'No files match.':'No files yet. Drop files anywhere in the window or use the buttons.'}</div>`;
+ let last='',i=0;for(const r of rows){if(r.kind!=last){last=r.kind;i=0;const gr=rows.filter(x=>x.kind==last);h+=`<div class="gh" data-k="${last}">${ren?`<input type="checkbox" class="rg" aria-label="Select group" ${gr.every(x=>x.sel)?'checked':''}>`:''}<span class="bdg">${last.toUpperCase()}</span>${KD[last]}<small>${gr.length}</small></div>`}
+  h+=rowHTML(r,ren&&P?P.out.get(r):null,ren,++i)}return h}
+function scopeOpts(){const s=g('rnScope'),cv=s.value||'sel',c={};recs.forEach(r=>c[r.kind]=(c[r.kind]||0)+1);
+ const h=`<option value="sel">Selected files (${recs.filter(r=>r.sel).length})</option><option value="all">All files (${recs.length})</option>`+KO.filter(k=>c[k]).map(k=>`<option value="${k}">All ${k.toUpperCase()} files (${c[k]})</option>`).join('');
+ if(s.__h!==h){s.__h=h;s.innerHTML=h;s.value=[...s.options].some(o=>o.value==cv)?cv:'sel'}}
+function draw(){raf=0;scopeOpts();P=plan();const v=B.dataset.view;
+ if(v=='renamer'){morphInto(g('rnList'),listHTML(1,g('rnQ').value.toLowerCase()));
+  const ch=[...P.out].filter(([r,o])=>o.chg),bad=[...P.out].filter(([r,o])=>o.bad||o.dup).length,sm=g('rnSum');
+  sm.className=P.err||bad?'err':'';sm.textContent=P.err||(bad?`${bad} name conflict${bad>1?'s':''}: fix before applying`:`${ch.length} of ${P.n} file${P.n==1?'':'s'} will be renamed`);
+  g('rnApply').disabled=!ch.length||!!bad||!!P.err;g('rnUndo').disabled=!hist.length;g('rnRestore').disabled=!recs.some(r=>r.name!==r.orig);g('rnExp').disabled=!recs.some(r=>r.sel)}
+ if(v=='files'){morphInto(g('flList'),listHTML(0,g('flQ').value.toLowerCase()));
+  g('fsStats').innerHTML=KO.map(k=>{const l=recs.filter(r=>r.kind==k);return l.length?`<div><span class="bdg">${k.toUpperCase()}</span>${KD[k]}<b>${l.length}</b><small>${fmt(l.reduce((a,r)=>a+r.size,0))}</small></div>`:''}).join('')+(peds.ytd.length?`<div><span class="bdg">TEX</span>Textures inside YTDs<b>${peds.ytd.reduce((a,y)=>a+y.tex.length,0)}</b><small></small></div>`:'')||'<p class="note">No files yet.</p>'}}
+const rq=()=>{if(!raf)raf=requestAnimationFrame(draw)};
+
+/* ---------- registry ---------- */
+function reg(fl){let n=0;for(const f of fl){let r=recs.find(x=>x.orig===f.name&&x.size===f.size);if(!r){r={id:++seq,orig:f.name,name:f.name,kind:kindOf(f.name),size:f.size,file:f,ref:null,sel:true};recs.push(r);n++}else r.file=f;
+  r.ref=r.kind=='ytd'?peds.ytd.find(y=>y.name===r.name)||r.ref:r.kind=='ydd'||r.kind=='ydr'?peds.mod.find(m=>m.file===f)||r.ref:null}return n}
+function addAny(fl){fl=[...fl];if(!fl.length)return;const pf=fl.filter(f=>['ytd','ydd','ydr'].includes(ext(f))),rest=fl.filter(f=>!pf.includes(f));
+ const n=reg(rest);if(pf.length)importPed(pf);else toast(`Added ${n} file${n==1?'':'s'}`,1);leaveHome();rq()}
+const ip=window.importPed;window.importPed=async function(fl){const a=[...fl],r=await ip.apply(this,arguments);reg(a);rq();return r};
+const rt=window.route,KN=/^(ytd|ydd|ydr|dds|png|jpg|jpeg|tga|bmp|fts)$/;
+window.route=function(fl){fl=[...fl];if(!fl.length)return;if(/files|renamer/.test(B.dataset.view))return addAny(fl);
+ const u=fl.filter(f=>!KN.test(ext(f)));if(u.length){reg(u);rq();leaveHome();toast(`${u.length} file${u.length==1?'':'s'} added to the Renamer`,1)}
+ const k=fl.filter(f=>KN.test(ext(f)));if(k.length)rt(k)};
+
+/* ---------- apply / undo / export ---------- */
+function after(){try{renderPed()}catch(e){}rq();try{if(PV.models&&PV.models.size)q('#p3dLoad').click()}catch(e){}}
+function change(pairs){const b=pairs.filter(p=>p.r.name!==p.to).map(p=>({r:p.r,from:p.r.name,to:p.to}));if(!b.length)return 0;
+ for(const x of b){x.r.name=x.to;if(x.r.ref)x.r.ref.name=x.to}hist.push(b);after();return b.length}
+g('rnApply').onclick=()=>{P=plan();const ch=[...P.out].filter(([r,o])=>o.chg);if(P.err||ch.some(([r,o])=>o.dup))return toast('Fix the conflicts first');const n=change(ch.map(([r,o])=>({r,to:o.to})));g('rnReset').click();toast(`Renamed ${n} file${n==1?'':'s'}`,1)};
+g('rnUndo').onclick=()=>{const b=hist.pop();if(!b)return;for(const x of b){x.r.name=x.from;if(x.r.ref)x.r.ref.name=x.from}after();toast(`Restored ${b.length} names`,1)};
+g('rnRestore').onclick=()=>{const n=change(recs.map(r=>({r,to:r.orig})));toast(n?`Restored ${n} original names`:'Nothing to restore',!!n)};
+g('rnReset').onclick=()=>{['rnFind','rnRep','rnPre','rnSuf'].forEach(i=>g(i).value='');g('rnPat').value='{name}';g('rnCase').value='k';g('rnNum').checked=g('rnCs').checked=g('rnRx').checked=false;g('rnSt').value=1;g('rnSp').value=1;g('rnPd').value=2;g('rnPos').value='e';g('rnSep').value='_';rq()};
+g('rnExp').onclick=async()=>{const l=sorted().filter(r=>r.sel);if(!l.length)return toast('Select files first');try{if(cur)stash()}catch(e){}
+ const blob=async r=>r.kind=='ytd'&&r.ref&&r.ref.tex&&r.ref.tex.some(t=>t.edit&&t.k&&t.edit.hist[t.edit.hp].length)?new Blob([await exportYTD(r.ref)]):r.file;
+ let dir=null;if(window.showDirectoryPicker)try{dir=await showDirectoryPicker({mode:'readwrite'})}catch(e){return e.name=='AbortError'?0:toast('Could not open folder: '+e.message)}
+ let n=0;try{for(const r of l){const b=await blob(r);if(dir){const w=await(await dir.getFileHandle(r.name,{create:true})).createWritable();await w.write(b);await w.close()}
+  else{const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=r.name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000);await new Promise(z=>setTimeout(z,150))}n++}toast(`Exported ${n} file${n==1?'':'s'}`,1)}catch(e){toast('Export failed: '+e.message)}};
+
+/* ---------- events ---------- */
+const byId=i=>recs.find(r=>r.id==i),vis=()=>{const s=g('rnQ').value.toLowerCase();return recs.filter(r=>!s||r.name.toLowerCase().includes(s)||r.orig.toLowerCase().includes(s))};
+g('rnList').addEventListener('change',e=>{const t=e.target;if(t.classList.contains('rk'))byId(t.closest('.rw').dataset.id).sel=t.checked;else if(t.classList.contains('ra'))vis().forEach(r=>r.sel=t.checked);else if(t.classList.contains('rg'))vis().filter(r=>r.kind==t.closest('.gh').dataset.k).forEach(r=>r.sel=t.checked);else return;rq()});
+g('rnList').addEventListener('click',e=>{const w=e.target.closest('.rw');if(!w||e.target.matches('input'))return;const r=byId(w.dataset.id);r.sel=!r.sel;rq()});
+R.addEventListener('input',rq);R.addEventListener('change',rq);g('rnQ').oninput=g('flQ').oninput=rq;
+g('flFil').onclick=g('rnAddF').onclick=()=>g('anyF').click();g('flDir').onclick=g('rnAddD').onclick=()=>g('anyD').click();
+g('anyF').onchange=g('anyD').onchange=e=>{addAny(e.target.files);e.target.value=''};
+const dz=g('flDz');['dragenter','dragover'].forEach(t=>dz.addEventListener(t,()=>dz.classList.add('hv')));['dragleave','drop'].forEach(t=>dz.addEventListener(t,()=>dz.classList.remove('hv')));
+addEventListener('keydown',e=>{const v=B.dataset.view;if(!/files|renamer/.test(v)||!(e.ctrlKey||e.metaKey)||e.target.matches('input,select')||!'zys'.includes(e.key.toLowerCase()))return;e.stopImmediatePropagation();if(v=='renamer'&&e.key.toLowerCase()=='z'){e.preventDefault();g('rnUndo').click()}},true);
+
+/* ---------- sidebar navigation ---------- */
+const V={files:g('vFiles'),renamer:g('vRen')},hideV=()=>Object.values(V).forEach(e=>e.classList.remove('on'));
+function sync(){const v=Object.keys(V).find(k=>V[k].classList.contains('on'))||(p3.classList.contains('on')?'3d':'editor');B.dataset.view=v;qa('.nv[data-view]').forEach(b=>b.classList.toggle('on',b.dataset.view===v));if(v=='files'||v=='renamer')rq()}
+function go(v){Object.entries(V).forEach(([k,e])=>e.classList.toggle('on',k===v));if(v=='editor'&&p3.classList.contains('on'))q('#p3dX').click();if(v=='3d'&&!p3.classList.contains('on'))q('#bPv').click();sync()}
+const old=[...L.children],[h1,bOpen,hC,sw,col,hex,hint,hT,tools,hE,rowUR,bReset,bCmp,hF,bExport,bSaveP,hP,bPv,bPed,bRc,ped]=old;
+const lab=(b,t)=>{b.classList.add('nv');b.lastChild.textContent=' '+t;return b};
+const mk=(v,t,i)=>{const b=document.createElement('button');b.className='nv';b.dataset.view=v;b.innerHTML=svg(i)+' '+t;b.onclick=()=>go(v);return b};
+const gl=t=>{const d=document.createElement('div');d.className='gl';d.textContent=t;return d};
+h1.className='brand';const nav=document.createElement('nav');nav.className='nav';
+lab(bPed,'Open Ped').classList.add('top');bPed.classList.remove('pri');lab(bPv,'3D Preview').dataset.view='3d';lab(bRc,'Full Recolor');lab(bOpen,'Open Texture').classList.remove('pri');lab(bSaveP,'Save Project');lab(bExport,'Export…').classList.remove('pri');
+nav.append(bPed,gl('SET UP'),mk('files','Files','i-files'),gl('BUILD'),mk('editor','Editor','i-pen'),bPv,mk('renamer','Renamer','i-ren'),gl('PAINT'),bRc,gl('PROJECT'),bOpen,bSaveP,bExport);
+L.replaceChildren(h1,nav);
+const rE=document.createElement('div');rE.id='rEdit';rE.append(...R.querySelectorAll(':scope>*:not(#rFiles):not(#rRen)'));
+const hTx=document.createElement('h2');hTx.textContent='Textures';rE.prepend(hTx,ped,hC,sw,col,hex,hint,hT,tools,hE,rowUR,bReset,bCmp);R.prepend(rE);
+bPv.addEventListener('click',e=>{if(e.isTrusted){hideV();setTimeout(sync,0)}});bOpen.addEventListener('click',()=>{hideV();sync()});bRc.addEventListener('click',()=>{hideV();sync()});
+g('fsRen').onclick=()=>go('renamer');g('fsEd').onclick=()=>go('editor');
+new MutationObserver(sync).observe(p3,{attributes:true,attributeFilter:['class']});
+q('.quick').insertAdjacentHTML('beforeend',`<button id="qRen">${svg('i-ren')} Renamer</button>`);g('qRen').onclick=()=>{leaveHome();go('renamer')};
+sync();
+})();
+</script></body></html>

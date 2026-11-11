@@ -1,0 +1,47 @@
+{
+  "name": "fivem-texture-studio",
+  "productName": "FiveM Texture Studio",
+  "version": "1.0.0",
+  "description": "FiveM Texture Studio - desktop edition (Electron wrapper around the unmodified HTML application)",
+  "main": "main.js",
+  "author": "FiveM Texture Studio",
+  "license": "UNLICENSED",
+  "private": true,
+  "scripts": {
+    "start": "electron .",
+    "smoke": "electron . --smoke-test",
+    "dist": "electron-builder --win --x64 --publish never",
+    "pack": "electron-builder --win dir --x64"
+  },
+  "devDependencies": {
+    "electron": "33.2.1",
+    "electron-builder": "25.1.8"
+  },
+  "build": {
+    "appId": "com.fivemtexturestudio.app",
+    "productName": "FiveM Texture Studio",
+    "copyright": "FiveM Texture Studio",
+    "directories": { "output": "dist", "buildResources": "build" },
+    "files": ["main.js", "preload.js", "app/**/*", "build/icon.png", "package.json"],
+    "asar": true,
+    "compression": "normal",
+    "win": {
+      "icon": "build/icon.ico",
+      "target": [
+        { "target": "nsis", "arch": ["x64"] },
+        { "target": "portable", "arch": ["x64"] }
+      ]
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "FiveM Texture Studio",
+      "deleteAppDataOnUninstall": false,
+      "artifactName": "FiveM-Texture-Studio-Setup-${version}.${ext}"
+    },
+    "portable": { "artifactName": "FiveM-Texture-Studio-${version}-Portable.${ext}" }
+  }
+}
